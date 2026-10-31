@@ -1848,7 +1848,7 @@ resources:
     endpoints:
       # Mints a bearer JWT scoped only for scraping /metrics and the
       # Discover.metricsTargets endpoint -- can't be reused as any other kind
-      # of token. expirySeconds=0 mints a token that never expires.
+      # of token. expirySeconds=0 selects the longest lifetime (24 hours). Other values run from 60 to 86400.
       - action: generateToken
         method: POST
         path: /token
