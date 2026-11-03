@@ -70,7 +70,7 @@ types:
     - "id: int64"
     - "name: string"
 
-  # Ref plus the volume's storage personality (general | iceberg | lance) so session
+  # Ref plus the volume's storage personality (general | iceberg | lance | vm_disk) so session
   # views can badge it. Kept separate from Ref so other refs stay {id, name}.
   VolumeRef:
     - "id: int64"
@@ -313,11 +313,12 @@ types:
     - "name: string"
     - "description: string?"
     # Immutable storage personality picked at create time. One of:
-    # "general" | "iceberg" | "lance" (extensible to "s3-tables", "delta", ...).
+    # "general" | "iceberg" | "lance" | "vm_disk" (extensible to "s3-tables", "delta", ...).
     # Empty/legacy values ("object", "block") fall back to general semantics.
-    # Drives kind badge + client-side mount gating: iceberg volumes are
-    # not mountable as a regular filesystem; engines must use the lake
-    # REST + S3 endpoints instead.
+    # Drives kind badge + client-side mount gating: iceberg and vm_disk volumes are
+    # not mountable as a regular filesystem; iceberg engines must use the lake
+    # REST + S3 endpoints, and vm_disk volumes (no inodes) are served by the
+    # vm_disk agent.
     - "volumeType: string"
     # Backing storage kind ("object" | "block"), derived from the volume's
     # storage. Empty/absent when the storage row is unavailable.
@@ -1580,7 +1581,7 @@ resources:
           - "name: string!"
           - "parentName: string"
           - "asOf: int64?"
-          # volumeType: "general" (default) | "iceberg" | "lance"
+          # volumeType: "general" (default) | "iceberg" | "lance" | "vm_disk"
           # General forks operate on the file/object volume; iceberg forks
           # branch the lake catalog (separate fork namespace, COW overlay
           # via lake_fork_view).
