@@ -66,7 +66,7 @@ func (r *UpdateVolumePairConfigRequest) toCopysetConfigRequest() *UpdateVolumeCo
 
 // Deprecated: use StoragesService.ListCopysets instead.
 func (s *StoragesService) ListPairs(ctx context.Context, storageID int64, state string, includeRetired bool) ([]Pair, error) {
-	return s.ListCopysets(ctx, storageID, state, includeRetired)
+	return s.ListCopysets(ctx, storageID, state, includeRetired, 0, 0)
 }
 
 // Deprecated: use StoragesService.GetCopysetStatus instead.

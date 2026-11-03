@@ -352,13 +352,19 @@ impl StoragesService {
         self.inner.post(&format!("/api/v1/storages/{}/move-volumes", storage_id), req).await
     }
 
-    pub async fn list_copysets(&self, storage_id: i64, state: Option<&str>, include_retired: Option<bool>) -> Result<Vec<Copyset>, Error> {
+    pub async fn list_copysets(&self, storage_id: i64, state: Option<&str>, include_retired: Option<bool>, limit: Option<i64>, offset: Option<i64>) -> Result<Vec<Copyset>, Error> {
         let mut query: Vec<(&str, String)> = Vec::new();
         if let Some(v) = state {
             query.push(("state", v.to_string()));
         }
         if let Some(v) = include_retired {
             query.push(("includeRetired", v.to_string()));
+        }
+        if let Some(v) = limit {
+            query.push(("limit", v.to_string()));
+        }
+        if let Some(v) = offset {
+            query.push(("offset", v.to_string()));
         }
         self.inner.get(&format!("/api/v1/storages/{}/copysets", storage_id), &query).await
     }

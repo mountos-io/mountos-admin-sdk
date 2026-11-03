@@ -1468,7 +1468,7 @@ Request body:
 #### `listCopysets` - GET /api/v1/storages/:storageId/copysets
 
 ```typescript
-client.storages.listCopysets(storageId: number, state?: string, includeRetired?: boolean, signal?: AbortSignal): Promise<Copyset[]>;
+client.storages.listCopysets(storageId: number, state?: string, includeRetired?: boolean, limit?: number, offset?: number, signal?: AbortSignal): Promise<Copyset[]>;
 ```
 
 Query params:
@@ -1477,6 +1477,8 @@ Query params:
 {
   state?: string;
   includeRetired?: boolean;
+  limit?: number;  // default: 500
+  offset?: number;  // default: 0
 }
 ```
 

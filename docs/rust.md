@@ -1581,7 +1581,7 @@ pub struct MoveVolumesStorageResponse {
 #### `list_copysets` - GET /api/v1/storages/:storageId/copysets
 
 ```rust
-pub async fn list_copysets(&self, storage_id: i64, state: Option<&str>, include_retired: Option<bool>) -> Result<Vec<Copyset>, Error>
+pub async fn list_copysets(&self, storage_id: i64, state: Option<&str>, include_retired: Option<bool>, limit: Option<i64>, offset: Option<i64>) -> Result<Vec<Copyset>, Error>
 ```
 
 #### `get_copyset_status` - GET /api/v1/storages/:storageId/copysets/:copysetId

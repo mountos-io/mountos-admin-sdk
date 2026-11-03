@@ -82,7 +82,7 @@ func TestListCopysets(t *testing.T) {
 	defer srv.Close()
 	c := newTestClient(t, srv.URL)
 
-	copysets, err := c.Storages.ListCopysets(context.Background(), 7, "", false)
+	copysets, err := c.Storages.ListCopysets(context.Background(), 7, "", false, 0, 0)
 	if err != nil {
 		t.Fatalf("ListCopysets: %v", err)
 	}
@@ -104,7 +104,7 @@ func TestCopysetPendingSyncJobsNullVsZero(t *testing.T) {
 	defer srv.Close()
 	c := newTestClient(t, srv.URL)
 
-	copysets, err := c.Storages.ListCopysets(context.Background(), 7, "", false)
+	copysets, err := c.Storages.ListCopysets(context.Background(), 7, "", false, 0, 0)
 	if err != nil {
 		t.Fatalf("ListCopysets: %v", err)
 	}

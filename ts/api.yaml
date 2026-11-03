@@ -1212,12 +1212,17 @@ resources:
       # exactly that CopysetState; includeRetired=true drops the default
       # filter entirely (full audit history). At most one of the two
       # is meaningful at a time; state wins if both are given.
+      # Rows come in shard order. limit is 1 to 500 and offset is 0 or more.
+      # A page with limit rows may be followed by more: ask again with offset
+      # advanced by limit until a page returns fewer rows than limit.
       - action: listCopysets
         method: GET
         path: /:storageId/copysets
         query:
           - "state: string"
           - "includeRetired: bool"
+          - "limit: int=500"
+          - "offset: int=0"
         responseType: Copyset
         responseArray: true
 

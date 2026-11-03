@@ -289,8 +289,8 @@ export class StoragesResource {
     return this.client.request('POST', `/api/v1/storages/${storageId}/move-volumes`, req, signal)
   }
 
-  listCopysets(storageId: number, state?: string, includeRetired?: boolean, signal?: AbortSignal): Promise<Copyset[]> {
-    return this.client.request('GET', `/api/v1/storages/${storageId}/copysets${queryString({ state: state, includeRetired: includeRetired })}`, undefined, signal)
+  listCopysets(storageId: number, state?: string, includeRetired?: boolean, limit?: number, offset?: number, signal?: AbortSignal): Promise<Copyset[]> {
+    return this.client.request('GET', `/api/v1/storages/${storageId}/copysets${queryString({ state: state, includeRetired: includeRetired, limit: limit, offset: offset })}`, undefined, signal)
   }
 
   getCopysetStatus(storageId: number, copysetId: string, signal?: AbortSignal): Promise<Copyset> {

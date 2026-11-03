@@ -415,7 +415,7 @@ Response data: `{ "moved": string[], "failures": MoveVolumeFailure[] }`
 
 ### GET /api/v1/storages/:storageId/copysets
 Param: `storageId`
-Query: `state=string`, `includeRetired=bool`
+Query: `state=string`, `includeRetired=bool`, `limit=int(default 500)`, `offset=int(default 0)`
 Response data: `Copyset[]`
 
 ### GET /api/v1/storages/:storageId/copysets/:copysetId

@@ -66,7 +66,8 @@ impl StoragesService {
         state: Option<&str>,
         include_retired: Option<bool>,
     ) -> Result<Vec<Pair>, Error> {
-        self.list_copysets(storage_id, state, include_retired).await
+        self.list_copysets(storage_id, state, include_retired, None, None)
+            .await
     }
 
     /// Deprecated: use [`StoragesService::get_copyset_status`] instead.

@@ -396,13 +396,19 @@ func (s *StoragesService) MoveVolumes(ctx context.Context, storageID int64, req 
 	return decodeJSON[MoveVolumesStorageResponse](data)
 }
 
-func (s *StoragesService) ListCopysets(ctx context.Context, storageID int64, state string, includeRetired bool) ([]Copyset, error) {
+func (s *StoragesService) ListCopysets(ctx context.Context, storageID int64, state string, includeRetired bool, limit int, offset int) ([]Copyset, error) {
 	q := url.Values{}
 	if state != "" {
 		q.Set("state", state)
 	}
 	if includeRetired {
 		q.Set("includeRetired", strconv.FormatBool(includeRetired))
+	}
+	if limit != 0 {
+		q.Set("limit", strconv.Itoa(limit))
+	}
+	if offset != 0 {
+		q.Set("offset", strconv.Itoa(offset))
 	}
 	path := fmt.Sprintf("/api/v1/storages/%s/copysets", strconv.FormatInt(storageID, 10))
 	if qs := q.Encode(); qs != "" {

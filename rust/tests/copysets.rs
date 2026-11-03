@@ -128,7 +128,7 @@ async fn list_copysets_full_state_per_copyset() {
 
     let copysets = client
         .storages
-        .list_copysets(7, None, None)
+        .list_copysets(7, None, None, None, None)
         .await
         .expect("list_copysets");
     assert_eq!(copysets.len(), 2);
