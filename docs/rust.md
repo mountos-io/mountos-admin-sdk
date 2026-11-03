@@ -928,6 +928,130 @@ pub struct UserLite {
 }
 ```
 
+### `VmDisk`
+
+```rust
+pub struct VmDisk {
+    pub id: String,
+    pub generation: String,
+    pub size: String,
+    pub head_version: String,
+    pub kind: String,
+}
+```
+
+### `VmDiskClone`
+
+```rust
+pub struct VmDiskClone {
+    pub disk: Option<VmDisk>,
+    pub session: Option<VmDiskSession>,
+    pub error: Option<String>,
+}
+```
+
+### `VmDiskClonePage`
+
+```rust
+pub struct VmDiskClonePage {
+    pub items: Vec<VmDiskClone>,
+    pub next: String,
+}
+```
+
+### `VmDiskPage`
+
+```rust
+pub struct VmDiskPage {
+    pub items: Vec<VmDisk>,
+    pub next: String,
+}
+```
+
+### `VmDiskRef`
+
+```rust
+pub struct VmDiskRef {
+    pub name: String,
+    pub id: String,
+    pub version: String,
+    pub fixed: bool,
+    pub created_at: i64,
+    pub creator_fork: i64,
+}
+```
+
+### `VmDiskRefPage`
+
+```rust
+pub struct VmDiskRefPage {
+    pub items: Vec<VmDiskRef>,
+    pub next: String,
+}
+```
+
+### `VmDiskResolvedRef`
+
+```rust
+pub struct VmDiskResolvedRef {
+    pub r#ref: VmDiskRef,
+    pub version: VmDiskVersion,
+}
+```
+
+### `VmDiskSession`
+
+```rust
+pub struct VmDiskSession {
+    pub id: String,
+    pub disk: String,
+    pub base: String,
+    pub host: String,
+    pub epoch: String,
+    pub mode: String,
+    pub state: String,
+    pub read_only: bool,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+```
+
+### `VmDiskSessionPage`
+
+```rust
+pub struct VmDiskSessionPage {
+    pub items: Vec<VmDiskSession>,
+    pub next: String,
+}
+```
+
+### `VmDiskVersion`
+
+```rust
+pub struct VmDiskVersion {
+    pub id: String,
+    pub parent: String,
+    pub disk: String,
+    pub size: String,
+    pub logical_bytes: String,
+    pub physical_bytes: String,
+    pub created_at: i64,
+    pub pins: i64,
+    pub state: String,
+    pub flattened: bool,
+    pub delta: bool,
+}
+```
+
+### `VmDiskVersionPage`
+
+```rust
+pub struct VmDiskVersionPage {
+    pub items: Vec<VmDiskVersion>,
+    pub next: String,
+}
+```
+
 ### `Volume`
 
 ```rust
@@ -2188,6 +2312,160 @@ pub struct VolumeForkSearchListOptions {
     pub cursor: Option<i64>,
     pub limit: Option<i64>,
     pub kind: Option<String>,
+}
+```
+
+### VmDisks
+
+Accessor: `client.vm_disks`
+
+#### `list_disks` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
+
+```rust
+pub async fn list_disks(&self, volume_id: i64, fork_name: &str, kind: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskPage, Error>
+```
+
+#### `get_disk` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId
+
+```rust
+pub async fn get_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str) -> Result<VmDisk, Error>
+```
+
+#### `list_versions` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
+
+```rust
+pub async fn list_versions(&self, volume_id: i64, fork_name: &str, disk: Option<&str>, parent: Option<&str>, state: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskVersionPage, Error>
+```
+
+#### `get_version` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId
+
+```rust
+pub async fn get_version(&self, volume_id: i64, fork_name: &str, version_id: &str) -> Result<VmDiskVersion, Error>
+```
+
+#### `list_children` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/children
+
+```rust
+pub async fn list_children(&self, volume_id: i64, fork_name: &str, version_id: &str, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskVersionPage, Error>
+```
+
+#### `clone_version` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/clone
+
+```rust
+pub async fn clone_version(&self, volume_id: i64, fork_name: &str, version_id: &str, req: &CloneVmDiskVersionRequest) -> Result<VmDiskClonePage, Error>
+```
+
+Request body:
+
+```rust
+pub struct CloneVmDiskVersionRequest {
+    pub count: i32,
+    pub kind: Option<String>,
+    pub mode: Option<String>,
+    pub min_size: Option<String>,
+    pub op_key: Option<String>,
+}
+```
+
+#### `list_refs` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs
+
+```rust
+pub async fn list_refs(&self, volume_id: i64, fork_name: &str, prefix: Option<&str>, version: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskRefPage, Error>
+```
+
+#### `resolve_ref` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/resolve
+
+```rust
+pub async fn resolve_ref(&self, volume_id: i64, fork_name: &str, name: &str) -> Result<VmDiskResolvedRef, Error>
+```
+
+#### `create_ref` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs
+
+```rust
+pub async fn create_ref(&self, volume_id: i64, fork_name: &str, req: &CreateVmDiskRefRequest) -> Result<VmDiskRef, Error>
+```
+
+Request body:
+
+```rust
+pub struct CreateVmDiskRefRequest {
+    pub name: String,
+    pub version_id: String,
+    pub fixed: Option<bool>,
+    pub op_key: Option<String>,
+}
+```
+
+#### `move_ref` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/move
+
+```rust
+pub async fn move_ref(&self, volume_id: i64, fork_name: &str, req: &MoveVmDiskRefRequest) -> Result<VmDiskRef, Error>
+```
+
+Request body:
+
+```rust
+pub struct MoveVmDiskRefRequest {
+    pub name: String,
+    pub expect_version_id: String,
+    pub new_version_id: String,
+    pub op_key: Option<String>,
+}
+```
+
+#### `delete_ref` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/delete
+
+```rust
+pub async fn delete_ref(&self, volume_id: i64, fork_name: &str, req: &DeleteVmDiskRefRequest) -> Result<(), Error>
+```
+
+Request body:
+
+```rust
+pub struct DeleteVmDiskRefRequest {
+    pub name: String,
+    pub expect_version_id: Option<String>,
+    pub op_key: Option<String>,
+}
+```
+
+#### `list_sessions` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions
+
+```rust
+pub async fn list_sessions(&self, volume_id: i64, fork_name: &str, state: Option<&str>, host: Option<&str>, disk: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskSessionPage, Error>
+```
+
+#### `get_session` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId
+
+```rust
+pub async fn get_session(&self, volume_id: i64, fork_name: &str, session_id: &str) -> Result<VmDiskSession, Error>
+```
+
+#### `detach_session` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId/detach
+
+```rust
+pub async fn detach_session(&self, volume_id: i64, fork_name: &str, session_id: &str, req: &DetachVmDiskSessionRequest) -> Result<VmDiskSession, Error>
+```
+
+Request body:
+
+```rust
+pub struct DetachVmDiskSessionRequest {
+    pub epoch: Option<String>,
+}
+```
+
+#### `discard_session` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId/discard
+
+```rust
+pub async fn discard_session(&self, volume_id: i64, fork_name: &str, session_id: &str, req: &DiscardVmDiskSessionRequest) -> Result<VmDiskSession, Error>
+```
+
+Request body:
+
+```rust
+pub struct DiscardVmDiskSessionRequest {
+    pub epoch: Option<String>,
 }
 ```
 

@@ -2261,6 +2261,285 @@
         }
       }
     },
+    "VmDisk": {
+      "fields": {
+        "generation": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "headVersion": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "id": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "kind": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "size": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskClone": {
+      "fields": {
+        "disk": {
+          "type": "VmDisk",
+          "required": false,
+          "optional": true
+        },
+        "error": {
+          "type": "string",
+          "required": false,
+          "optional": true
+        },
+        "session": {
+          "type": "VmDiskSession",
+          "required": false,
+          "optional": true
+        }
+      }
+    },
+    "VmDiskClonePage": {
+      "fields": {
+        "items": {
+          "type": "VmDiskClone[]",
+          "required": false,
+          "optional": false
+        },
+        "next": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskPage": {
+      "fields": {
+        "items": {
+          "type": "VmDisk[]",
+          "required": false,
+          "optional": false
+        },
+        "next": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskRef": {
+      "fields": {
+        "createdAt": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        },
+        "creatorFork": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        },
+        "fixed": {
+          "type": "bool",
+          "required": false,
+          "optional": false
+        },
+        "id": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "name": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "version": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskRefPage": {
+      "fields": {
+        "items": {
+          "type": "VmDiskRef[]",
+          "required": false,
+          "optional": false
+        },
+        "next": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskResolvedRef": {
+      "fields": {
+        "ref": {
+          "type": "VmDiskRef",
+          "required": false,
+          "optional": false
+        },
+        "version": {
+          "type": "VmDiskVersion",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskSession": {
+      "fields": {
+        "base": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "createdAt": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        },
+        "disk": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "epoch": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "host": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "id": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "mode": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "readOnly": {
+          "type": "bool",
+          "required": false,
+          "optional": false
+        },
+        "state": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "updatedAt": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskSessionPage": {
+      "fields": {
+        "items": {
+          "type": "VmDiskSession[]",
+          "required": false,
+          "optional": false
+        },
+        "next": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskVersion": {
+      "fields": {
+        "createdAt": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        },
+        "delta": {
+          "type": "bool",
+          "required": false,
+          "optional": false
+        },
+        "disk": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "flattened": {
+          "type": "bool",
+          "required": false,
+          "optional": false
+        },
+        "id": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "logicalBytes": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "parent": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "physicalBytes": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "pins": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        },
+        "size": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "state": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskVersionPage": {
+      "fields": {
+        "items": {
+          "type": "VmDiskVersion[]",
+          "required": false,
+          "optional": false
+        },
+        "next": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
     "Volume": {
       "fields": {
         "account": {

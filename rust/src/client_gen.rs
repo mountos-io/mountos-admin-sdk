@@ -21,6 +21,7 @@ pub struct Client {
     pub volume_fork_trees: VolumeForkTreesService,
     pub volume_fork_entries: VolumeForkEntriesService,
     pub volume_fork_searches: VolumeForkSearchesService,
+    pub vm_disks: VmDisksService,
     pub audit_logs: AuditLogsService,
     pub region_audit_logs: RegionAuditLogsService,
     pub service_nodes: ServiceNodesService,
@@ -51,6 +52,7 @@ impl Client {
             volume_fork_trees: VolumeForkTreesService { inner: Arc::clone(&inner) },
             volume_fork_entries: VolumeForkEntriesService { inner: Arc::clone(&inner) },
             volume_fork_searches: VolumeForkSearchesService { inner: Arc::clone(&inner) },
+            vm_disks: VmDisksService { inner: Arc::clone(&inner) },
             audit_logs: AuditLogsService { inner: Arc::clone(&inner) },
             region_audit_logs: RegionAuditLogsService { inner: Arc::clone(&inner) },
             service_nodes: ServiceNodesService { inner: Arc::clone(&inner) },
@@ -656,6 +658,138 @@ impl VolumeForkSearchesService {
             }
         }
         self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/search", volume_id, crate::http::encode_segment(fork_name)), &query).await
+    }
+}
+
+/// Operations on the `VmDisks` resource.
+#[non_exhaustive]
+pub struct VmDisksService {
+    inner: Arc<ClientInner>,
+}
+
+impl VmDisksService {
+    pub async fn list_disks(&self, volume_id: i64, fork_name: &str, kind: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskPage, Error> {
+        let mut query: Vec<(&str, String)> = Vec::new();
+        if let Some(v) = kind {
+            query.push(("kind", v.to_string()));
+        }
+        if let Some(v) = after {
+            query.push(("after", v.to_string()));
+        }
+        if let Some(v) = limit {
+            query.push(("limit", v.to_string()));
+        }
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/disks", volume_id, crate::http::encode_segment(fork_name)), &query).await
+    }
+
+    pub async fn get_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str) -> Result<VmDisk, Error> {
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/disks/{}", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(disk_id)), &[]).await
+    }
+
+    pub async fn list_versions(&self, volume_id: i64, fork_name: &str, disk: Option<&str>, parent: Option<&str>, state: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskVersionPage, Error> {
+        let mut query: Vec<(&str, String)> = Vec::new();
+        if let Some(v) = disk {
+            query.push(("disk", v.to_string()));
+        }
+        if let Some(v) = parent {
+            query.push(("parent", v.to_string()));
+        }
+        if let Some(v) = state {
+            query.push(("state", v.to_string()));
+        }
+        if let Some(v) = after {
+            query.push(("after", v.to_string()));
+        }
+        if let Some(v) = limit {
+            query.push(("limit", v.to_string()));
+        }
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/versions", volume_id, crate::http::encode_segment(fork_name)), &query).await
+    }
+
+    pub async fn get_version(&self, volume_id: i64, fork_name: &str, version_id: &str) -> Result<VmDiskVersion, Error> {
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/versions/{}", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(version_id)), &[]).await
+    }
+
+    pub async fn list_children(&self, volume_id: i64, fork_name: &str, version_id: &str, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskVersionPage, Error> {
+        let mut query: Vec<(&str, String)> = Vec::new();
+        if let Some(v) = after {
+            query.push(("after", v.to_string()));
+        }
+        if let Some(v) = limit {
+            query.push(("limit", v.to_string()));
+        }
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/versions/{}/children", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(version_id)), &query).await
+    }
+
+    pub async fn clone_version(&self, volume_id: i64, fork_name: &str, version_id: &str, req: &CloneVmDiskVersionRequest) -> Result<VmDiskClonePage, Error> {
+        self.inner.post(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/versions/{}/clone", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(version_id)), req).await
+    }
+
+    pub async fn list_refs(&self, volume_id: i64, fork_name: &str, prefix: Option<&str>, version: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskRefPage, Error> {
+        let mut query: Vec<(&str, String)> = Vec::new();
+        if let Some(v) = prefix {
+            query.push(("prefix", v.to_string()));
+        }
+        if let Some(v) = version {
+            query.push(("version", v.to_string()));
+        }
+        if let Some(v) = after {
+            query.push(("after", v.to_string()));
+        }
+        if let Some(v) = limit {
+            query.push(("limit", v.to_string()));
+        }
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/refs", volume_id, crate::http::encode_segment(fork_name)), &query).await
+    }
+
+    pub async fn resolve_ref(&self, volume_id: i64, fork_name: &str, name: &str) -> Result<VmDiskResolvedRef, Error> {
+        let mut query: Vec<(&str, String)> = Vec::new();
+        query.push(("name", name.to_string()));
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/refs/resolve", volume_id, crate::http::encode_segment(fork_name)), &query).await
+    }
+
+    pub async fn create_ref(&self, volume_id: i64, fork_name: &str, req: &CreateVmDiskRefRequest) -> Result<VmDiskRef, Error> {
+        self.inner.post(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/refs", volume_id, crate::http::encode_segment(fork_name)), req).await
+    }
+
+    pub async fn move_ref(&self, volume_id: i64, fork_name: &str, req: &MoveVmDiskRefRequest) -> Result<VmDiskRef, Error> {
+        self.inner.post(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/refs/move", volume_id, crate::http::encode_segment(fork_name)), req).await
+    }
+
+    pub async fn delete_ref(&self, volume_id: i64, fork_name: &str, req: &DeleteVmDiskRefRequest) -> Result<(), Error> {
+        self.inner.post::<serde_json::Value, _>(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/refs/delete", volume_id, crate::http::encode_segment(fork_name)), req).await.map(|_| ())
+    }
+
+    pub async fn list_sessions(&self, volume_id: i64, fork_name: &str, state: Option<&str>, host: Option<&str>, disk: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskSessionPage, Error> {
+        let mut query: Vec<(&str, String)> = Vec::new();
+        if let Some(v) = state {
+            query.push(("state", v.to_string()));
+        }
+        if let Some(v) = host {
+            query.push(("host", v.to_string()));
+        }
+        if let Some(v) = disk {
+            query.push(("disk", v.to_string()));
+        }
+        if let Some(v) = after {
+            query.push(("after", v.to_string()));
+        }
+        if let Some(v) = limit {
+            query.push(("limit", v.to_string()));
+        }
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/sessions", volume_id, crate::http::encode_segment(fork_name)), &query).await
+    }
+
+    pub async fn get_session(&self, volume_id: i64, fork_name: &str, session_id: &str) -> Result<VmDiskSession, Error> {
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/sessions/{}", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(session_id)), &[]).await
+    }
+
+    pub async fn detach_session(&self, volume_id: i64, fork_name: &str, session_id: &str, req: &DetachVmDiskSessionRequest) -> Result<VmDiskSession, Error> {
+        self.inner.post(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/sessions/{}/detach", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(session_id)), req).await
+    }
+
+    pub async fn discard_session(&self, volume_id: i64, fork_name: &str, session_id: &str, req: &DiscardVmDiskSessionRequest) -> Result<VmDiskSession, Error> {
+        self.inner.post(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/sessions/{}/discard", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(session_id)), req).await
     }
 }
 

@@ -22,6 +22,7 @@ type Client struct {
 	VolumeForkTrees    *VolumeForkTreesService
 	VolumeForkEntries  *VolumeForkEntriesService
 	VolumeForkSearches *VolumeForkSearchesService
+	VmDisks            *VmDisksService
 	AuditLogs          *AuditLogsService
 	RegionAuditLogs    *RegionAuditLogsService
 	ServiceNodes       *ServiceNodesService
@@ -61,6 +62,7 @@ func NewClient(cfg Config) (*Client, error) {
 	c.VolumeForkTrees = &VolumeForkTreesService{c: c}
 	c.VolumeForkEntries = &VolumeForkEntriesService{c: c}
 	c.VolumeForkSearches = &VolumeForkSearchesService{c: c}
+	c.VmDisks = &VmDisksService{c: c}
 	c.AuditLogs = &AuditLogsService{c: c}
 	c.RegionAuditLogs = &RegionAuditLogsService{c: c}
 	c.ServiceNodes = &ServiceNodesService{c: c}

@@ -271,6 +271,80 @@ export interface ForkTreeMatch {
   mtime: number
 }
 
+export interface VmDiskPage {
+  items: VmDisk[]
+  next: string
+}
+
+export interface VmDisk {
+  id: string
+  generation: string
+  size: string
+  headVersion: string
+  kind: string
+}
+
+export interface VmDiskVersionPage {
+  items: VmDiskVersion[]
+  next: string
+}
+
+export interface VmDiskVersion {
+  id: string
+  parent: string
+  disk: string
+  size: string
+  logicalBytes: string
+  physicalBytes: string
+  createdAt: number
+  pins: number
+  state: string
+  flattened: boolean
+  delta: boolean
+}
+
+export interface VmDiskClonePage {
+  items: VmDiskClone[]
+  next: string
+}
+
+export interface VmDiskRefPage {
+  items: VmDiskRef[]
+  next: string
+}
+
+export interface VmDiskResolvedRef {
+  ref: VmDiskRef
+  version: VmDiskVersion
+}
+
+export interface VmDiskRef {
+  name: string
+  id: string
+  version: string
+  fixed: boolean
+  createdAt: number
+  creatorFork: number
+}
+
+export interface VmDiskSessionPage {
+  items: VmDiskSession[]
+  next: string
+}
+
+export interface VmDiskSession {
+  id: string
+  disk: string
+  base: string
+  host: string
+  epoch: string
+  mode: string
+  state: string
+  readOnly: boolean
+  createdAt: number
+  updatedAt: number
+}
+
 export interface AuditLog {
   id: number
   title: string
@@ -670,6 +744,12 @@ export interface UserLite {
   name: string
 }
 
+export interface VmDiskClone {
+  disk?: VmDisk
+  session?: VmDiskSession
+  error?: string
+}
+
 export interface VolumeApiKey {
   apiKey: string
   name?: string
@@ -999,6 +1079,44 @@ export interface VolumeForkSearchListOptions {
   cursor?: number
   limit?: number
   kind?: string
+}
+
+// VmDisks
+
+export interface CloneVmDiskVersionRequest {
+  count: number
+  kind?: string
+  mode?: string
+  minSize?: string
+  opKey?: string
+}
+
+export interface CreateVmDiskRefRequest {
+  name: string
+  versionId: string
+  fixed?: boolean
+  opKey?: string
+}
+
+export interface MoveVmDiskRefRequest {
+  name: string
+  expectVersionId: string
+  newVersionId: string
+  opKey?: string
+}
+
+export interface DeleteVmDiskRefRequest {
+  name: string
+  expectVersionId?: string
+  opKey?: string
+}
+
+export interface DetachVmDiskSessionRequest {
+  epoch?: string
+}
+
+export interface DiscardVmDiskSessionRequest {
+  epoch?: string
 }
 
 // AuditLogs

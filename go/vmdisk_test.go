@@ -1,0 +1,126 @@
+// Contract test for the vm_disk resources: ids are decimal strings that keep
+// all 64 bits, a list page hands next back as after, and a clone and a ref
+// delete send the documented JSON body to the documented route.
+package sdk_test
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"testing"
+
+	sdk "github.com/mountos-io/mountos-admin-sdk/go"
+)
+
+const vmdiskBase = "/api/v1/volumes/7/forks/main/vmdisk"
+
+// bigID is above the exact integer range of a JSON number.
+const bigID = "18446744073709551615"
+
+type vmdiskRequest struct {
+	query  url.Values
+	body   map[string]any
+	method string
+	path   string
+}
+
+func vmdiskServer(t *testing.T, data string, got *[]vmdiskRequest) *sdk.Client {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		req := vmdiskRequest{method: r.Method, path: r.URL.Path, query: r.URL.Query()}
+		if raw, _ := io.ReadAll(r.Body); len(raw) > 0 {
+			if err := json.Unmarshal(raw, &req.body); err != nil {
+				t.Errorf("request body is not JSON: %v", err)
+			}
+		}
+		*got = append(*got, req)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"success","message":"ok","data":` + data + `}`))
+	}))
+	t.Cleanup(srv.Close)
+	return newTestClient(t, srv.URL)
+}
+
+func TestVmDiskListPagesCarryNextAsAfter(t *testing.T) {
+	var got []vmdiskRequest
+	c := vmdiskServer(t, `{"items":[{"id":"`+bigID+`","generation":"3","size":"1048576","headVersion":"9","kind":"root"}],"next":"`+bigID+`"}`, &got)
+
+	page, err := c.VmDisks.ListDisks(context.Background(), 7, "main", "root", "", 50)
+	if err != nil {
+		t.Fatalf("ListDisks page 1: %v", err)
+	}
+	if len(page.Items) != 1 || page.Items[0].ID != bigID || page.Next != bigID {
+		t.Fatalf("page 1 = %+v, want id and next %s", page, bigID)
+	}
+	if _, err := c.VmDisks.ListDisks(context.Background(), 7, "main", "root", page.Next, 50); err != nil {
+		t.Fatalf("ListDisks page 2: %v", err)
+	}
+	if got[0].path != vmdiskBase+"/disks" || got[0].method != http.MethodGet {
+		t.Errorf("request 1 = %s %s", got[0].method, got[0].path)
+	}
+	if _, has := got[0].query["after"]; has {
+		t.Errorf("page 1 sent after %q, want none", got[0].query["after"])
+	}
+	if a := got[1].query.Get("after"); a != bigID {
+		t.Errorf("page 2 after = %q, want %q", a, bigID)
+	}
+	if k := got[1].query.Get("kind"); k != "root" {
+		t.Errorf("kind = %q, want root", k)
+	}
+}
+
+func TestVmDiskCloneAndRefWrites(t *testing.T) {
+	var got []vmdiskRequest
+	c := vmdiskServer(t, `{"items":[{"error":"quota"}],"next":"0"}`, &got)
+	ctx := context.Background()
+
+	mode, minSize, key := "ephemeral", "4096", "00112233445566778899aabbccddeeff"
+	clones, err := c.VmDisks.CloneVersion(ctx, 7, "main", bigID, &sdk.CloneVmDiskVersionRequest{Count: 2, Mode: &mode, MinSize: &minSize, OpKey: &key})
+	if err != nil {
+		t.Fatalf("CloneVersion: %v", err)
+	}
+	if len(clones.Items) != 1 || clones.Items[0].Error == nil || *clones.Items[0].Error != "quota" || clones.Items[0].Disk.ID != "" {
+		t.Fatalf("clone items = %+v, want one failed child", clones.Items)
+	}
+	if got[0].method != http.MethodPost || got[0].path != vmdiskBase+"/versions/"+bigID+"/clone" {
+		t.Errorf("clone request = %s %s", got[0].method, got[0].path)
+	}
+	want := map[string]any{"count": float64(2), "mode": mode, "minSize": minSize, "opKey": key}
+	if len(got[0].body) != len(want) {
+		t.Errorf("clone body = %v, want %v", got[0].body, want)
+	}
+	for k, v := range want {
+		if got[0].body[k] != v {
+			t.Errorf("clone body[%s] = %v, want %v", k, got[0].body[k], v)
+		}
+	}
+
+	if err := c.VmDisks.DeleteRef(ctx, 7, "main", &sdk.DeleteVmDiskRefRequest{Name: "golden/base"}); err != nil {
+		t.Fatalf("DeleteRef: %v", err)
+	}
+	if got[1].method != http.MethodPost || got[1].path != vmdiskBase+"/refs/delete" {
+		t.Errorf("delete request = %s %s", got[1].method, got[1].path)
+	}
+	if len(got[1].body) != 1 || got[1].body["name"] != "golden/base" {
+		t.Errorf("delete body = %v, want only name", got[1].body)
+	}
+}
+
+func TestVmDiskResolveRefSendsNameAsQuery(t *testing.T) {
+	var got []vmdiskRequest
+	c := vmdiskServer(t, `{"ref":{"name":"a b/c","id":"1","version":"2","fixed":true,"createdAt":5,"creatorFork":1},"version":{"id":"2","parent":"0","disk":"1","size":"1","logicalBytes":"1","physicalBytes":"1","createdAt":5,"pins":1,"state":"live","flattened":false,"delta":false}}`, &got)
+
+	res, err := c.VmDisks.ResolveRef(context.Background(), 7, "main", "a b/c")
+	if err != nil {
+		t.Fatalf("ResolveRef: %v", err)
+	}
+	if res.Ref.Name != "a b/c" || res.Version.State != "live" {
+		t.Errorf("resolved = %+v", res)
+	}
+	if got[0].path != vmdiskBase+"/refs/resolve" || got[0].query.Get("name") != "a b/c" {
+		t.Errorf("request path %q query %v, want name in the query", got[0].path, got[0].query)
+	}
+}

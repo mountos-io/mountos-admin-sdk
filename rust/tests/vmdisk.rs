@@ -1,0 +1,172 @@
+//! Contract test for the vm_disk resources: ids are decimal strings that keep
+//! all 64 bits, a list page hands `next` back as `after`, and a clone and a
+//! ref delete send the documented JSON body to the documented route.
+
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use mountos_admin_sdk::{Client, CloneVmDiskVersionRequest, Config, DeleteVmDiskRefRequest};
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::thread;
+
+const BASE: &str = "/api/v1/volumes/7/forks/main/vmdisk";
+/// Above the exact integer range of a JSON number.
+const BIG_ID: &str = "18446744073709551615";
+
+/// One request: the request line and the body.
+type Seen = (String, String);
+
+/// Answers each request with `data` and returns what each request held.
+fn fixture_server(
+    data: serde_json::Value,
+    requests: usize,
+) -> (String, thread::JoinHandle<Vec<Seen>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind ephemeral port");
+    let addr = listener.local_addr().expect("local addr");
+
+    let handle = thread::spawn(move || {
+        let mut seen = Vec::new();
+        for _ in 0..requests {
+            let (mut stream, _) = listener.accept().expect("accept");
+            let mut buf = [0u8; 8192];
+            let n = stream.read(&mut buf).expect("read request");
+            let text = String::from_utf8_lossy(&buf[..n]).to_string();
+            let line = text.lines().next().expect("request line").to_string();
+            let body = text.split("\r\n\r\n").nth(1).unwrap_or("").to_string();
+            seen.push((line, body));
+
+            let envelope = serde_json::json!({"status": "success", "message": "ok", "data": data});
+            let body = serde_json::to_vec(&envelope).expect("serialize envelope");
+            let head = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            );
+            stream.write_all(head.as_bytes()).expect("write head");
+            stream.write_all(&body).expect("write body");
+            stream.flush().ok();
+        }
+        seen
+    });
+
+    (format!("http://{}", addr), handle)
+}
+
+fn client(base_url: String) -> Client {
+    Client::new(Config::new(base_url, STANDARD.encode([7u8; 32]))).expect("new client")
+}
+
+#[tokio::test]
+async fn vmdisk_list_page_hands_next_back_as_after() {
+    let data = serde_json::json!({
+        "items": [{"id": BIG_ID, "generation": "3", "size": "1048576", "headVersion": "9", "kind": "root"}],
+        "next": BIG_ID,
+    });
+    let (base_url, handle) = fixture_server(data, 2);
+    let c = client(base_url);
+
+    let page = c
+        .vm_disks
+        .list_disks(7, "main", Some("root"), None, Some(50))
+        .await
+        .expect("page 1");
+    assert_eq!(page.items[0].id, BIG_ID);
+    assert_eq!(page.next, BIG_ID);
+    c.vm_disks
+        .list_disks(7, "main", Some("root"), Some(&page.next), Some(50))
+        .await
+        .expect("page 2");
+
+    let seen = handle.join().expect("server thread");
+    assert!(
+        seen[0].0.contains(&format!("GET {BASE}/disks?")),
+        "{}",
+        seen[0].0
+    );
+    assert!(
+        !seen[0].0.contains("after="),
+        "page 1 must not send after: {}",
+        seen[0].0
+    );
+    assert!(
+        seen[1].0.contains(&format!("after={BIG_ID}")),
+        "{}",
+        seen[1].0
+    );
+    assert!(seen[1].0.contains("kind=root"), "{}", seen[1].0);
+}
+
+#[tokio::test]
+async fn vmdisk_clone_and_ref_delete_send_the_documented_bodies() {
+    let data = serde_json::json!({"items": [{"error": "quota"}], "next": "0"});
+    let (base_url, handle) = fixture_server(data, 2);
+    let c = client(base_url);
+
+    let key = "00112233445566778899aabbccddeeff";
+    let mut req = CloneVmDiskVersionRequest::default();
+    req.count = 2;
+    req.mode = Some("ephemeral".to_string());
+    req.min_size = Some("4096".to_string());
+    req.op_key = Some(key.to_string());
+    let clones = c
+        .vm_disks
+        .clone_version(7, "main", BIG_ID, &req)
+        .await
+        .expect("clone");
+    assert_eq!(clones.items[0].error.as_deref(), Some("quota"));
+    assert!(clones.items[0].disk.is_none());
+
+    let mut del = DeleteVmDiskRefRequest::default();
+    del.name = "golden/base".to_string();
+    c.vm_disks
+        .delete_ref(7, "main", &del)
+        .await
+        .expect("delete ref");
+
+    let seen = handle.join().expect("server thread");
+    assert!(
+        seen[0]
+            .0
+            .starts_with(&format!("POST {BASE}/versions/{BIG_ID}/clone ")),
+        "{}",
+        seen[0].0
+    );
+    let body: serde_json::Value = serde_json::from_str(&seen[0].1).expect("clone body");
+    assert_eq!(
+        body,
+        serde_json::json!({"count": 2, "mode": "ephemeral", "minSize": "4096", "opKey": key})
+    );
+    assert!(
+        seen[1].0.starts_with(&format!("POST {BASE}/refs/delete ")),
+        "{}",
+        seen[1].0
+    );
+    let body: serde_json::Value = serde_json::from_str(&seen[1].1).expect("delete body");
+    assert_eq!(body, serde_json::json!({"name": "golden/base"}));
+}
+
+#[tokio::test]
+async fn vmdisk_resolve_ref_sends_the_name_as_a_query_value() {
+    let data = serde_json::json!({
+        "ref": {"name": "a b/c", "id": "1", "version": "2", "fixed": true, "createdAt": 5, "creatorFork": 1},
+        "version": {"id": "2", "parent": "0", "disk": "1", "size": "1", "logicalBytes": "1", "physicalBytes": "1",
+                    "createdAt": 5, "pins": 1, "state": "live", "flattened": false, "delta": false},
+    });
+    let (base_url, handle) = fixture_server(data, 1);
+    let c = client(base_url);
+
+    let res = c
+        .vm_disks
+        .resolve_ref(7, "main", "a b/c")
+        .await
+        .expect("resolve");
+    assert_eq!(res.r#ref.name, "a b/c");
+
+    let seen = handle.join().expect("server thread");
+    assert!(
+        seen[0]
+            .0
+            .starts_with(&format!("GET {BASE}/refs/resolve?name=a")),
+        "{}",
+        seen[0].0
+    );
+}

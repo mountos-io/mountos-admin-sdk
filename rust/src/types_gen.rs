@@ -751,6 +751,109 @@ pub struct ForkTreeMatch {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[non_exhaustive]
+pub struct VmDiskPage {
+    pub items: Vec<VmDisk>,
+    pub next: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDisk {
+    pub id: String,
+    pub generation: String,
+    pub size: String,
+    #[serde(rename = "headVersion")]
+    pub head_version: String,
+    pub kind: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskVersionPage {
+    pub items: Vec<VmDiskVersion>,
+    pub next: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskVersion {
+    pub id: String,
+    pub parent: String,
+    pub disk: String,
+    pub size: String,
+    #[serde(rename = "logicalBytes")]
+    pub logical_bytes: String,
+    #[serde(rename = "physicalBytes")]
+    pub physical_bytes: String,
+    #[serde(rename = "createdAt")]
+    pub created_at: i64,
+    pub pins: i64,
+    pub state: String,
+    pub flattened: bool,
+    pub delta: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskClonePage {
+    pub items: Vec<VmDiskClone>,
+    pub next: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskRefPage {
+    pub items: Vec<VmDiskRef>,
+    pub next: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskResolvedRef {
+    pub r#ref: VmDiskRef,
+    pub version: VmDiskVersion,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskRef {
+    pub name: String,
+    pub id: String,
+    pub version: String,
+    pub fixed: bool,
+    #[serde(rename = "createdAt")]
+    pub created_at: i64,
+    #[serde(rename = "creatorFork")]
+    pub creator_fork: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskSessionPage {
+    pub items: Vec<VmDiskSession>,
+    pub next: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskSession {
+    pub id: String,
+    pub disk: String,
+    pub base: String,
+    pub host: String,
+    pub epoch: String,
+    pub mode: String,
+    pub state: String,
+    #[serde(rename = "readOnly")]
+    pub read_only: bool,
+    #[serde(rename = "createdAt")]
+    pub created_at: i64,
+    #[serde(rename = "updatedAt")]
+    pub updated_at: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AuditLog {
     pub id: i64,
     pub title: String,
@@ -1483,6 +1586,17 @@ pub struct UserLite {
     pub id: i64,
     pub username: String,
     pub name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskClone {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disk: Option<VmDisk>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session: Option<VmDiskSession>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -3280,6 +3394,188 @@ impl VolumeForkSearchListOptions {
     /// Sets `kind`.
     pub fn with_kind(mut self, value: impl Into<String>) -> Self {
         self.kind = Some(value.into());
+        self
+    }
+}
+
+// VmDisks
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct CloneVmDiskVersionRequest {
+    pub count: i32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mode: Option<String>,
+    #[serde(rename = "minSize", skip_serializing_if = "Option::is_none")]
+    pub min_size: Option<String>,
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl CloneVmDiskVersionRequest {
+    /// Builds the value from its required fields. Optional fields start unset.
+    pub fn new(count: i32) -> Self {
+        Self {
+            count,
+            kind: None,
+            mode: None,
+            min_size: None,
+            op_key: None,
+        }
+    }
+
+    /// Sets `kind`.
+    pub fn with_kind(mut self, value: impl Into<String>) -> Self {
+        self.kind = Some(value.into());
+        self
+    }
+
+    /// Sets `mode`.
+    pub fn with_mode(mut self, value: impl Into<String>) -> Self {
+        self.mode = Some(value.into());
+        self
+    }
+
+    /// Sets `min_size`.
+    pub fn with_min_size(mut self, value: impl Into<String>) -> Self {
+        self.min_size = Some(value.into());
+        self
+    }
+
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct CreateVmDiskRefRequest {
+    pub name: String,
+    #[serde(rename = "versionId")]
+    pub version_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fixed: Option<bool>,
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl CreateVmDiskRefRequest {
+    /// Builds the value from its required fields. Optional fields start unset.
+    pub fn new(name: impl Into<String>, version_id: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            version_id: version_id.into(),
+            fixed: None,
+            op_key: None,
+        }
+    }
+
+    /// Sets `fixed`.
+    pub fn with_fixed(mut self, value: bool) -> Self {
+        self.fixed = Some(value);
+        self
+    }
+
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct MoveVmDiskRefRequest {
+    pub name: String,
+    #[serde(rename = "expectVersionId")]
+    pub expect_version_id: String,
+    #[serde(rename = "newVersionId")]
+    pub new_version_id: String,
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl MoveVmDiskRefRequest {
+    /// Builds the value from its required fields. Optional fields start unset.
+    pub fn new(name: impl Into<String>, expect_version_id: impl Into<String>, new_version_id: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            expect_version_id: expect_version_id.into(),
+            new_version_id: new_version_id.into(),
+            op_key: None,
+        }
+    }
+
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct DeleteVmDiskRefRequest {
+    pub name: String,
+    #[serde(rename = "expectVersionId", skip_serializing_if = "Option::is_none")]
+    pub expect_version_id: Option<String>,
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl DeleteVmDiskRefRequest {
+    /// Builds the value from its required fields. Optional fields start unset.
+    pub fn new(name: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            expect_version_id: None,
+            op_key: None,
+        }
+    }
+
+    /// Sets `expect_version_id`.
+    pub fn with_expect_version_id(mut self, value: impl Into<String>) -> Self {
+        self.expect_version_id = Some(value.into());
+        self
+    }
+
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct DetachVmDiskSessionRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub epoch: Option<String>,
+}
+
+impl DetachVmDiskSessionRequest {
+    /// Sets `epoch`.
+    pub fn with_epoch(mut self, value: impl Into<String>) -> Self {
+        self.epoch = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct DiscardVmDiskSessionRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub epoch: Option<String>,
+}
+
+impl DiscardVmDiskSessionRequest {
+    /// Sets `epoch`.
+    pub fn with_epoch(mut self, value: impl Into<String>) -> Self {
+        self.epoch = Some(value.into());
         self
     }
 }

@@ -466,6 +466,90 @@ type ForkTreeMatch struct {
 	Mtime int64    `json:"mtime"`
 }
 
+type VmDiskPage struct {
+	_     struct{} // callers must name fields
+	Items []VmDisk `json:"items"`
+	Next  string   `json:"next"`
+}
+
+type VmDisk struct {
+	_           struct{} // callers must name fields
+	ID          string   `json:"id"`
+	Generation  string   `json:"generation"`
+	Size        string   `json:"size"`
+	HeadVersion string   `json:"headVersion"`
+	Kind        string   `json:"kind"`
+}
+
+type VmDiskVersionPage struct {
+	_     struct{}        // callers must name fields
+	Items []VmDiskVersion `json:"items"`
+	Next  string          `json:"next"`
+}
+
+type VmDiskVersion struct {
+	_             struct{} // callers must name fields
+	ID            string   `json:"id"`
+	Parent        string   `json:"parent"`
+	Disk          string   `json:"disk"`
+	Size          string   `json:"size"`
+	LogicalBytes  string   `json:"logicalBytes"`
+	PhysicalBytes string   `json:"physicalBytes"`
+	CreatedAt     int64    `json:"createdAt"`
+	Pins          int64    `json:"pins"`
+	State         string   `json:"state"`
+	Flattened     bool     `json:"flattened"`
+	Delta         bool     `json:"delta"`
+}
+
+type VmDiskClonePage struct {
+	_     struct{}      // callers must name fields
+	Items []VmDiskClone `json:"items"`
+	Next  string        `json:"next"`
+}
+
+type VmDiskRefPage struct {
+	_     struct{}    // callers must name fields
+	Items []VmDiskRef `json:"items"`
+	Next  string      `json:"next"`
+}
+
+type VmDiskResolvedRef struct {
+	_       struct{}      // callers must name fields
+	Ref     VmDiskRef     `json:"ref"`
+	Version VmDiskVersion `json:"version"`
+}
+
+type VmDiskRef struct {
+	_           struct{} // callers must name fields
+	Name        string   `json:"name"`
+	ID          string   `json:"id"`
+	Version     string   `json:"version"`
+	Fixed       bool     `json:"fixed"`
+	CreatedAt   int64    `json:"createdAt"`
+	CreatorFork int64    `json:"creatorFork"`
+}
+
+type VmDiskSessionPage struct {
+	_     struct{}        // callers must name fields
+	Items []VmDiskSession `json:"items"`
+	Next  string          `json:"next"`
+}
+
+type VmDiskSession struct {
+	_         struct{} // callers must name fields
+	ID        string   `json:"id"`
+	Disk      string   `json:"disk"`
+	Base      string   `json:"base"`
+	Host      string   `json:"host"`
+	Epoch     string   `json:"epoch"`
+	Mode      string   `json:"mode"`
+	State     string   `json:"state"`
+	ReadOnly  bool     `json:"readOnly"`
+	CreatedAt int64    `json:"createdAt"`
+	UpdatedAt int64    `json:"updatedAt"`
+}
+
 type AuditLog struct {
 	_                 struct{}        // callers must name fields
 	ID                int64           `json:"id"`
@@ -904,6 +988,13 @@ type UserLite struct {
 	ID       int64    `json:"id"`
 	Username string   `json:"username"`
 	Name     string   `json:"name"`
+}
+
+type VmDiskClone struct {
+	_       struct{}      // callers must name fields
+	Disk    VmDisk        `json:"disk,omitempty"`
+	Session VmDiskSession `json:"session,omitempty"`
+	Error   *string       `json:"error,omitempty"`
 }
 
 type VolumeApiKey struct {
@@ -1423,6 +1514,50 @@ type VolumeForkSearchListOptions struct {
 	Cursor int64
 	Limit  int
 	Kind   string
+}
+
+// VmDisks
+
+type CloneVmDiskVersionRequest struct {
+	_       struct{} // callers must name fields
+	Count   int32    `json:"count"`
+	Kind    *string  `json:"kind,omitempty"`
+	Mode    *string  `json:"mode,omitempty"`
+	MinSize *string  `json:"minSize,omitempty"`
+	OpKey   *string  `json:"opKey,omitempty"`
+}
+
+type CreateVmDiskRefRequest struct {
+	_         struct{} // callers must name fields
+	Name      string   `json:"name"`
+	VersionID string   `json:"versionId"`
+	Fixed     *bool    `json:"fixed,omitempty"`
+	OpKey     *string  `json:"opKey,omitempty"`
+}
+
+type MoveVmDiskRefRequest struct {
+	_               struct{} // callers must name fields
+	Name            string   `json:"name"`
+	ExpectVersionID string   `json:"expectVersionId"`
+	NewVersionID    string   `json:"newVersionId"`
+	OpKey           *string  `json:"opKey,omitempty"`
+}
+
+type DeleteVmDiskRefRequest struct {
+	_               struct{} // callers must name fields
+	Name            string   `json:"name"`
+	ExpectVersionID *string  `json:"expectVersionId,omitempty"`
+	OpKey           *string  `json:"opKey,omitempty"`
+}
+
+type DetachVmDiskSessionRequest struct {
+	_     struct{} // callers must name fields
+	Epoch *string  `json:"epoch,omitempty"`
+}
+
+type DiscardVmDiskSessionRequest struct {
+	_     struct{} // callers must name fields
+	Epoch *string  `json:"epoch,omitempty"`
 }
 
 // AuditLogs

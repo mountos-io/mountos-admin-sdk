@@ -851,6 +851,179 @@ func (s *VolumeForkSearchesService) Find(ctx context.Context, volumeID int64, fo
 	return decodeJSON[CursorPaginatedResponse[ForkTreeMatch]](data)
 }
 
+type VmDisksService struct{ c *Client }
+
+func (s *VmDisksService) ListDisks(ctx context.Context, volumeID int64, forkName string, kind string, after string, limit int) (*VmDiskPage, error) {
+	q := url.Values{}
+	if kind != "" {
+		q.Set("kind", kind)
+	}
+	if after != "" {
+		q.Set("after", after)
+	}
+	q.Set("limit", strconv.Itoa(limit))
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/disks", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName))+"?"+q.Encode())
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskPage](data)
+}
+
+func (s *VmDisksService) GetDisk(ctx context.Context, volumeID int64, forkName string, diskID string) (*VmDisk, error) {
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/disks/%s", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(diskID)))
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDisk](data)
+}
+
+func (s *VmDisksService) ListVersions(ctx context.Context, volumeID int64, forkName string, disk string, parent string, state string, after string, limit int) (*VmDiskVersionPage, error) {
+	q := url.Values{}
+	if disk != "" {
+		q.Set("disk", disk)
+	}
+	if parent != "" {
+		q.Set("parent", parent)
+	}
+	if state != "" {
+		q.Set("state", state)
+	}
+	if after != "" {
+		q.Set("after", after)
+	}
+	q.Set("limit", strconv.Itoa(limit))
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/versions", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName))+"?"+q.Encode())
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskVersionPage](data)
+}
+
+func (s *VmDisksService) GetVersion(ctx context.Context, volumeID int64, forkName string, versionID string) (*VmDiskVersion, error) {
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/versions/%s", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(versionID)))
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskVersion](data)
+}
+
+func (s *VmDisksService) ListChildren(ctx context.Context, volumeID int64, forkName string, versionID string, after string, limit int) (*VmDiskVersionPage, error) {
+	q := url.Values{}
+	if after != "" {
+		q.Set("after", after)
+	}
+	q.Set("limit", strconv.Itoa(limit))
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/versions/%s/children", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(versionID))+"?"+q.Encode())
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskVersionPage](data)
+}
+
+func (s *VmDisksService) CloneVersion(ctx context.Context, volumeID int64, forkName string, versionID string, req *CloneVmDiskVersionRequest) (*VmDiskClonePage, error) {
+	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/versions/%s/clone", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(versionID)), req)
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskClonePage](data)
+}
+
+func (s *VmDisksService) ListRefs(ctx context.Context, volumeID int64, forkName string, prefix string, version string, after string, limit int) (*VmDiskRefPage, error) {
+	q := url.Values{}
+	if prefix != "" {
+		q.Set("prefix", prefix)
+	}
+	if version != "" {
+		q.Set("version", version)
+	}
+	if after != "" {
+		q.Set("after", after)
+	}
+	q.Set("limit", strconv.Itoa(limit))
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/refs", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName))+"?"+q.Encode())
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskRefPage](data)
+}
+
+func (s *VmDisksService) ResolveRef(ctx context.Context, volumeID int64, forkName string, name string) (*VmDiskResolvedRef, error) {
+	q := url.Values{}
+	q.Set("name", name)
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/refs/resolve", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName))+"?"+q.Encode())
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskResolvedRef](data)
+}
+
+func (s *VmDisksService) CreateRef(ctx context.Context, volumeID int64, forkName string, req *CreateVmDiskRefRequest) (*VmDiskRef, error) {
+	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/refs", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName)), req)
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskRef](data)
+}
+
+func (s *VmDisksService) MoveRef(ctx context.Context, volumeID int64, forkName string, req *MoveVmDiskRefRequest) (*VmDiskRef, error) {
+	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/refs/move", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName)), req)
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskRef](data)
+}
+
+func (s *VmDisksService) DeleteRef(ctx context.Context, volumeID int64, forkName string, req *DeleteVmDiskRefRequest) error {
+	_, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/refs/delete", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName)), req)
+	return err
+}
+
+func (s *VmDisksService) ListSessions(ctx context.Context, volumeID int64, forkName string, state string, host string, disk string, after string, limit int) (*VmDiskSessionPage, error) {
+	q := url.Values{}
+	if state != "" {
+		q.Set("state", state)
+	}
+	if host != "" {
+		q.Set("host", host)
+	}
+	if disk != "" {
+		q.Set("disk", disk)
+	}
+	if after != "" {
+		q.Set("after", after)
+	}
+	q.Set("limit", strconv.Itoa(limit))
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/sessions", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName))+"?"+q.Encode())
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskSessionPage](data)
+}
+
+func (s *VmDisksService) GetSession(ctx context.Context, volumeID int64, forkName string, sessionID string) (*VmDiskSession, error) {
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/sessions/%s", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(sessionID)))
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskSession](data)
+}
+
+func (s *VmDisksService) DetachSession(ctx context.Context, volumeID int64, forkName string, sessionID string, req *DetachVmDiskSessionRequest) (*VmDiskSession, error) {
+	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/sessions/%s/detach", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(sessionID)), req)
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskSession](data)
+}
+
+func (s *VmDisksService) DiscardSession(ctx context.Context, volumeID int64, forkName string, sessionID string, req *DiscardVmDiskSessionRequest) (*VmDiskSession, error) {
+	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/sessions/%s/discard", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(sessionID)), req)
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskSession](data)
+}
+
 type AuditLogsService struct{ c *Client }
 
 func (s *AuditLogsService) List(ctx context.Context, opts AuditLogListOptions) (*CursorPaginatedResponse[AuditLog], error) {

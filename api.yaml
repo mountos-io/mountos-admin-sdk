@@ -809,6 +809,85 @@ types:
     - "loaded: int"
     - "ignored: int"
 
+  # A vm_disk volume stores block disks in the fork. Every id is a decimal
+  # string. Times are microseconds since Unix epoch. kind is root, data or
+  # memory.
+  VmDisk:
+    - "id: string"
+    - "generation: string"
+    - "size: string"
+    - "headVersion: string"
+    - "kind: string"
+
+  # state is live, deleting, dead or pending. size, logicalBytes and
+  # physicalBytes count bytes. parent is "0" for a root version.
+  VmDiskVersion:
+    - "id: string"
+    - "parent: string"
+    - "disk: string"
+    - "size: string"
+    - "logicalBytes: string"
+    - "physicalBytes: string"
+    - "createdAt: int64"
+    - "pins: int64"
+    - "state: string"
+    - "flattened: bool"
+    - "delta: bool"
+
+  VmDiskRef:
+    - "name: string"
+    - "id: string"
+    - "version: string"
+    - "fixed: bool"
+    - "createdAt: int64"
+    - "creatorFork: int64"
+
+  VmDiskResolvedRef:
+    - "ref: VmDiskRef"
+    - "version: VmDiskVersion"
+
+  # mode is ephemeral, streamed or durable. state is attached, detached or
+  # discarded. base is the version that the session reads.
+  VmDiskSession:
+    - "id: string"
+    - "disk: string"
+    - "base: string"
+    - "host: string"
+    - "epoch: string"
+    - "mode: string"
+    - "state: string"
+    - "readOnly: bool"
+    - "createdAt: int64"
+    - "updatedAt: int64"
+
+  # One child of a clone. A child that failed has error and no disk.
+  VmDiskClone:
+    - "disk: VmDisk?"
+    - "session: VmDiskSession?"
+    - "error: string?"
+
+  # A list answer holds one page. Pass next back as after for the following
+  # page. next is "0" on the last page.
+  VmDiskPage:
+    - "items: VmDisk[]"
+    - "next: string"
+
+  VmDiskVersionPage:
+    - "items: VmDiskVersion[]"
+    - "next: string"
+
+  VmDiskRefPage:
+    - "items: VmDiskRef[]"
+    - "next: string"
+
+  VmDiskSessionPage:
+    - "items: VmDiskSession[]"
+    - "next: string"
+
+  VmDiskClonePage:
+    - "items: VmDiskClone[]"
+    - "next: string"
+
 resources:
   - name: Accounts
     path: /accounts
@@ -1695,6 +1774,154 @@ resources:
           - "limit: int=20"
           - "kind: string"
         responseType: ForkTreeMatch
+
+  # Disks, versions, refs and sessions of one fork of a vm_disk volume. Every
+  # route answers 400 for a volume of another type. A user-role caller sees
+  # only its own volume. Detach and discard need a system admin. A write takes
+  # an optional opKey of 32 hex digits. A retry with the same opKey repeats the
+  # first result.
+  - name: VmDisks
+    path: /volumes/:volumeId/forks/:forkName/vmdisk
+    pathParamTypes:
+      forkName: string
+      diskId: string
+      versionId: string
+      sessionId: string
+    endpoints:
+      - action: listDisks
+        method: GET
+        path: /disks
+        query:
+          - "kind: string"
+          - "after: string"
+          - "limit: int"
+        responseType: VmDiskPage
+
+      - action: getDisk
+        method: GET
+        path: /disks/:diskId
+        responseType: VmDisk
+
+      - action: listVersions
+        method: GET
+        path: /versions
+        query:
+          - "disk: string"
+          - "parent: string"
+          - "state: string"
+          - "after: string"
+          - "limit: int"
+        responseType: VmDiskVersionPage
+
+      - action: getVersion
+        method: GET
+        path: /versions/:versionId
+        responseType: VmDiskVersion
+
+      - action: listChildren
+        method: GET
+        path: /versions/:versionId/children
+        query:
+          - "after: string"
+          - "limit: int"
+        responseType: VmDiskVersionPage
+
+      # Makes count child disks of a sealed version, each with an attached
+      # session. kind and mode default on the server. minSize grows a child
+      # beyond the size of the version.
+      - action: cloneVersion
+        method: POST
+        path: /versions/:versionId/clone
+        request:
+          - "count: int32!"
+          - "kind: string?"
+          - "mode: string?"
+          - "minSize: string?"
+          - "opKey: string?"
+        responseType: VmDiskClonePage
+
+      - action: listRefs
+        method: GET
+        path: /refs
+        query:
+          - "prefix: string"
+          - "version: string"
+          - "after: string"
+          - "limit: int"
+        responseType: VmDiskRefPage
+
+      # A ref name can hold any byte, so it is a query value.
+      - action: resolveRef
+        method: GET
+        path: /refs/resolve
+        query:
+          - "name: string!"
+        responseType: VmDiskResolvedRef
+
+      - action: createRef
+        method: POST
+        path: /refs
+        request:
+          - "name: string!"
+          - "versionId: string!"
+          - "fixed: bool?"
+          - "opKey: string?"
+        responseType: VmDiskRef
+
+      # Moves a ref from expectVersionId to newVersionId. A different current
+      # version answers 409.
+      - action: moveRef
+        method: POST
+        path: /refs/move
+        request:
+          - "name: string!"
+          - "expectVersionId: string!"
+          - "newVersionId: string!"
+          - "opKey: string?"
+        responseType: VmDiskRef
+
+      # expectVersionId is optional. When set, a different current version
+      # answers 409.
+      - action: deleteRef
+        method: POST
+        path: /refs/delete
+        request:
+          - "name: string!"
+          - "expectVersionId: string?"
+          - "opKey: string?"
+
+      - action: listSessions
+        method: GET
+        path: /sessions
+        query:
+          - "state: string"
+          - "host: string"
+          - "disk: string"
+          - "after: string"
+          - "limit: int"
+        responseType: VmDiskSessionPage
+
+      - action: getSession
+        method: GET
+        path: /sessions/:sessionId
+        responseType: VmDiskSession
+
+      # System admin only. epoch "0" or absent uses the epoch of the stored
+      # session.
+      - action: detachSession
+        method: POST
+        path: /sessions/:sessionId/detach
+        request:
+          - "epoch: string?"
+        responseType: VmDiskSession
+
+      # System admin only. Drops the writes of the session.
+      - action: discardSession
+        method: POST
+        path: /sessions/:sessionId/discard
+        request:
+          - "epoch: string?"
+        responseType: VmDiskSession
 
   - name: AuditLogs
     path: /audit-logs

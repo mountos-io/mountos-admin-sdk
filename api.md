@@ -853,6 +853,145 @@ Response data: `{ "items": ForkTreeMatch[], "nextCursor": int64|null }`
 
 ---
 
+## VmDisks
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
+Param: `volumeId`
+Param: `forkName`
+Query: `kind=string`, `after=string`, `limit=int`
+Response data: `VmDiskPage`
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId
+Param: `volumeId`
+Param: `forkName`
+Param: `diskId`
+Response data: `VmDisk`
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
+Param: `volumeId`
+Param: `forkName`
+Query: `disk=string`, `parent=string`, `state=string`, `after=string`, `limit=int`
+Response data: `VmDiskVersionPage`
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId
+Param: `volumeId`
+Param: `forkName`
+Param: `versionId`
+Response data: `VmDiskVersion`
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/children
+Param: `volumeId`
+Param: `forkName`
+Param: `versionId`
+Query: `after=string`, `limit=int`
+Response data: `VmDiskVersionPage`
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/clone
+Param: `volumeId`
+Param: `forkName`
+Param: `versionId`
+Request:
+```
+{
+  "count": int32(required),
+  "kind"?: string,
+  "mode"?: string,
+  "minSize"?: string,
+  "opKey"?: string
+}
+```
+Response data: `VmDiskClonePage`
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs
+Param: `volumeId`
+Param: `forkName`
+Query: `prefix=string`, `version=string`, `after=string`, `limit=int`
+Response data: `VmDiskRefPage`
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/resolve
+Param: `volumeId`
+Param: `forkName`
+Query: `name=string(required)`
+Response data: `VmDiskResolvedRef`
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs
+Param: `volumeId`
+Param: `forkName`
+Request:
+```
+{
+  "name": string(required),
+  "versionId": string(required),
+  "fixed"?: bool,
+  "opKey"?: string
+}
+```
+Response data: `VmDiskRef`
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/move
+Param: `volumeId`
+Param: `forkName`
+Request:
+```
+{
+  "name": string(required),
+  "expectVersionId": string(required),
+  "newVersionId": string(required),
+  "opKey"?: string
+}
+```
+Response data: `VmDiskRef`
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/delete
+Param: `volumeId`
+Param: `forkName`
+Request:
+```
+{
+  "name": string(required),
+  "expectVersionId"?: string,
+  "opKey"?: string
+}
+```
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions
+Param: `volumeId`
+Param: `forkName`
+Query: `state=string`, `host=string`, `disk=string`, `after=string`, `limit=int`
+Response data: `VmDiskSessionPage`
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId
+Param: `volumeId`
+Param: `forkName`
+Param: `sessionId`
+Response data: `VmDiskSession`
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId/detach
+Param: `volumeId`
+Param: `forkName`
+Param: `sessionId`
+Request:
+```
+{
+  "epoch"?: string
+}
+```
+Response data: `VmDiskSession`
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId/discard
+Param: `volumeId`
+Param: `forkName`
+Param: `sessionId`
+Request:
+```
+{
+  "epoch"?: string
+}
+```
+Response data: `VmDiskSession`
+
+---
+
 ## AuditLogs
 
 ### GET /api/v1/audit-logs/list
@@ -1640,6 +1779,119 @@ Response data: `GCWorkerEventGoalsResponse`
   "id": int64,
   "username": string,
   "name": string
+}
+```
+
+### VmDisk Type
+```
+{
+  "id": string,
+  "generation": string,
+  "size": string,
+  "headVersion": string,
+  "kind": string
+}
+```
+
+### VmDiskClone Type
+```
+{
+  "disk"?: VmDisk,
+  "session"?: VmDiskSession,
+  "error"?: string
+}
+```
+
+### VmDiskClonePage Type
+```
+{
+  "items": VmDiskClone[],
+  "next": string
+}
+```
+
+### VmDiskPage Type
+```
+{
+  "items": VmDisk[],
+  "next": string
+}
+```
+
+### VmDiskRef Type
+```
+{
+  "name": string,
+  "id": string,
+  "version": string,
+  "fixed": bool,
+  "createdAt": int64,
+  "creatorFork": int64
+}
+```
+
+### VmDiskRefPage Type
+```
+{
+  "items": VmDiskRef[],
+  "next": string
+}
+```
+
+### VmDiskResolvedRef Type
+```
+{
+  "ref": VmDiskRef,
+  "version": VmDiskVersion
+}
+```
+
+### VmDiskSession Type
+```
+{
+  "id": string,
+  "disk": string,
+  "base": string,
+  "host": string,
+  "epoch": string,
+  "mode": string,
+  "state": string,
+  "readOnly": bool,
+  "createdAt": int64,
+  "updatedAt": int64
+}
+```
+
+### VmDiskSessionPage Type
+```
+{
+  "items": VmDiskSession[],
+  "next": string
+}
+```
+
+### VmDiskVersion Type
+```
+{
+  "id": string,
+  "parent": string,
+  "disk": string,
+  "size": string,
+  "logicalBytes": string,
+  "physicalBytes": string,
+  "createdAt": int64,
+  "pins": int64,
+  "state": string,
+  "flattened": bool,
+  "delta": bool
+}
+```
+
+### VmDiskVersionPage Type
+```
+{
+  "items": VmDiskVersion[],
+  "next": string
 }
 ```
 

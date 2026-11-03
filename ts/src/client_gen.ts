@@ -20,13 +20,17 @@ import type {
   VolumeBlockPlacementResizeResult, VolumeSizePoint, CreateVolumeForkRequest, Fork, 
   ExclusiveGrantsResponse, DeleteVolumeForkRequest, RestoreVolumeForkRequest, 
   ForkTreeEntry, VolumeForkTreeListOptions, ForkEntryDetail, ForkEntryVersion, 
-  VolumeForkEntryListOptions, ForkTreeMatch, VolumeForkSearchListOptions, AuditLog, 
-  AuditLogListOptions, RegionAuditLogListOptions, ServiceNode, NodeStatsSample, 
-  ClientSession, ClientSessionListOptions, SessionSummary, MountReportResponse, 
-  SupportBundle, DiscoverMetaResponse, MetricsTarget, GenerateMetricTokenRequest, 
-  MetricsTokenResponse, DashboardStats, LicenseDetails, LicenseTerms, LoadLicenseRequest, 
-  LicenseLoadResult, LicenseList, ServiceAlert, AlertListOptions, AlertCountResponse, 
-  RegionAlert, RegionAlertListOptions, GCWorkerEvent, GCWorkerEventListOptions, 
+  VolumeForkEntryListOptions, ForkTreeMatch, VolumeForkSearchListOptions, VmDiskPage, 
+  VmDisk, VmDiskVersionPage, VmDiskVersion, CloneVmDiskVersionRequest, VmDiskClonePage, 
+  VmDiskRefPage, VmDiskResolvedRef, CreateVmDiskRefRequest, VmDiskRef, 
+  MoveVmDiskRefRequest, DeleteVmDiskRefRequest, VmDiskSessionPage, VmDiskSession, 
+  DetachVmDiskSessionRequest, DiscardVmDiskSessionRequest, AuditLog, AuditLogListOptions, 
+  RegionAuditLogListOptions, ServiceNode, NodeStatsSample, ClientSession, 
+  ClientSessionListOptions, SessionSummary, MountReportResponse, SupportBundle, 
+  DiscoverMetaResponse, MetricsTarget, GenerateMetricTokenRequest, MetricsTokenResponse, 
+  DashboardStats, LicenseDetails, LicenseTerms, LoadLicenseRequest, LicenseLoadResult, 
+  LicenseList, ServiceAlert, AlertListOptions, AlertCountResponse, RegionAlert, 
+  RegionAlertListOptions, GCWorkerEvent, GCWorkerEventListOptions, 
   GCWorkerEventHistogramResponse, GCWorkerEventGoalsResponse,
 } from './types_gen.js'
 
@@ -51,6 +55,7 @@ export interface AdminClient {
   readonly volumeForkTrees: VolumeForkTreesResource
   readonly volumeForkEntries: VolumeForkEntriesResource
   readonly volumeForkSearches: VolumeForkSearchesResource
+  readonly vmDisks: VmDisksResource
   readonly auditLogs: AuditLogsResource
   readonly regionAuditLogs: RegionAuditLogsResource
   readonly serviceNodes: ServiceNodesResource
@@ -78,6 +83,7 @@ export function createClient(request: RequestFn): AdminClient {
   let _volumeForkTrees: VolumeForkTreesResource | undefined
   let _volumeForkEntries: VolumeForkEntriesResource | undefined
   let _volumeForkSearches: VolumeForkSearchesResource | undefined
+  let _vmDisks: VmDisksResource | undefined
   let _auditLogs: AuditLogsResource | undefined
   let _regionAuditLogs: RegionAuditLogsResource | undefined
   let _serviceNodes: ServiceNodesResource | undefined
@@ -102,6 +108,7 @@ export function createClient(request: RequestFn): AdminClient {
     get volumeForkTrees() { return _volumeForkTrees ??= new VolumeForkTreesResource(client) },
     get volumeForkEntries() { return _volumeForkEntries ??= new VolumeForkEntriesResource(client) },
     get volumeForkSearches() { return _volumeForkSearches ??= new VolumeForkSearchesResource(client) },
+    get vmDisks() { return _vmDisks ??= new VmDisksResource(client) },
     get auditLogs() { return _auditLogs ??= new AuditLogsResource(client) },
     get regionAuditLogs() { return _regionAuditLogs ??= new RegionAuditLogsResource(client) },
     get serviceNodes() { return _serviceNodes ??= new ServiceNodesResource(client) },
@@ -478,6 +485,70 @@ export class VolumeForkSearchesResource {
       limit: opts?.limit,
       kind: opts?.kind,
     })}`, undefined, signal)
+  }
+}
+
+export class VmDisksResource {
+  constructor(private client: Client) {}
+
+  listDisks(volumeId: number, forkName: string, kind?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskPage> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/disks${queryString({ kind: kind, after: after, limit: limit })}`, undefined, signal)
+  }
+
+  getDisk(volumeId: number, forkName: string, diskId: string, signal?: AbortSignal): Promise<VmDisk> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/disks/${encodeURIComponent(diskId)}`, undefined, signal)
+  }
+
+  listVersions(volumeId: number, forkName: string, disk?: string, parent?: string, state?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskVersionPage> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/versions${queryString({ disk: disk, parent: parent, state: state, after: after, limit: limit })}`, undefined, signal)
+  }
+
+  getVersion(volumeId: number, forkName: string, versionId: string, signal?: AbortSignal): Promise<VmDiskVersion> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/versions/${encodeURIComponent(versionId)}`, undefined, signal)
+  }
+
+  listChildren(volumeId: number, forkName: string, versionId: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskVersionPage> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/versions/${encodeURIComponent(versionId)}/children${queryString({ after: after, limit: limit })}`, undefined, signal)
+  }
+
+  cloneVersion(volumeId: number, forkName: string, versionId: string, req: CloneVmDiskVersionRequest, signal?: AbortSignal): Promise<VmDiskClonePage> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/versions/${encodeURIComponent(versionId)}/clone`, req, signal)
+  }
+
+  listRefs(volumeId: number, forkName: string, prefix?: string, version?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskRefPage> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/refs${queryString({ prefix: prefix, version: version, after: after, limit: limit })}`, undefined, signal)
+  }
+
+  resolveRef(volumeId: number, forkName: string, name: string, signal?: AbortSignal): Promise<VmDiskResolvedRef> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/refs/resolve${queryString({ name: name })}`, undefined, signal)
+  }
+
+  createRef(volumeId: number, forkName: string, req: CreateVmDiskRefRequest, signal?: AbortSignal): Promise<VmDiskRef> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/refs`, req, signal)
+  }
+
+  moveRef(volumeId: number, forkName: string, req: MoveVmDiskRefRequest, signal?: AbortSignal): Promise<VmDiskRef> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/refs/move`, req, signal)
+  }
+
+  deleteRef(volumeId: number, forkName: string, req: DeleteVmDiskRefRequest, signal?: AbortSignal): Promise<void> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/refs/delete`, req, signal)
+  }
+
+  listSessions(volumeId: number, forkName: string, state?: string, host?: string, disk?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskSessionPage> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/sessions${queryString({ state: state, host: host, disk: disk, after: after, limit: limit })}`, undefined, signal)
+  }
+
+  getSession(volumeId: number, forkName: string, sessionId: string, signal?: AbortSignal): Promise<VmDiskSession> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/sessions/${encodeURIComponent(sessionId)}`, undefined, signal)
+  }
+
+  detachSession(volumeId: number, forkName: string, sessionId: string, req: DetachVmDiskSessionRequest, signal?: AbortSignal): Promise<VmDiskSession> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/sessions/${encodeURIComponent(sessionId)}/detach`, req, signal)
+  }
+
+  discardSession(volumeId: number, forkName: string, sessionId: string, req: DiscardVmDiskSessionRequest, signal?: AbortSignal): Promise<VmDiskSession> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/sessions/${encodeURIComponent(sessionId)}/discard`, req, signal)
   }
 }
 

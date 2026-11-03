@@ -1,0 +1,76 @@
+// Contract test for the vm_disk resources: ids are decimal strings that keep
+// all 64 bits, a list page hands next back as after, and a clone and a ref
+// delete send the documented JSON body to the documented route.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { createServerClient } from '../dist/index.js'
+
+const base = '/api/v1/volumes/7/forks/main/vmdisk'
+// Above the exact integer range of a JSON number.
+const bigId = '18446744073709551615'
+
+interface Seen { method: string, url: URL, body?: Record<string, unknown> }
+
+async function withServer(data: unknown, run: (client: ReturnType<typeof createServerClient>, seen: Seen[]) => Promise<void>) {
+  const seen: Seen[] = []
+  const server = http.createServer((req, res) => {
+    const chunks: Buffer[] = []
+    req.on('data', (c: Buffer) => chunks.push(c))
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString()
+      seen.push({ method: req.method ?? '', url: new URL(req.url ?? '', 'http://x'), body: raw ? JSON.parse(raw) as Record<string, unknown> : undefined })
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify({ status: 'success', message: 'ok', data }))
+    })
+  })
+  await new Promise<void>(resolve => server.listen(0, resolve))
+  const { port } = server.address() as AddressInfo
+  const privateKey = Buffer.from(new Uint8Array(32).fill(7)).toString('base64')
+  const client = createServerClient({ baseUrl: `http://127.0.0.1:${port}`, privateKey })
+  try {
+    await run(client, seen)
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()))
+  }
+}
+
+test('vmdisk list page hands next back as after', async () => {
+  const data = { items: [{ id: bigId, generation: '3', size: '1048576', headVersion: '9', kind: 'root' }], next: bigId }
+  await withServer(data, async (client, seen) => {
+    const page = await client.vmDisks.listDisks(7, 'main', 'root', undefined, 50)
+    assert.equal(page.items[0].id, bigId)
+    assert.equal(page.next, bigId)
+    await client.vmDisks.listDisks(7, 'main', 'root', page.next, 50)
+    assert.equal(seen[0].url.pathname, `${base}/disks`)
+    assert.equal(seen[0].url.searchParams.has('after'), false)
+    assert.equal(seen[1].url.searchParams.get('after'), bigId)
+    assert.equal(seen[1].url.searchParams.get('kind'), 'root')
+  })
+})
+
+test('vmdisk clone and ref delete send the documented bodies', async () => {
+  await withServer({ items: [{ error: 'quota' }], next: '0' }, async (client, seen) => {
+    const key = '00112233445566778899aabbccddeeff'
+    const clones = await client.vmDisks.cloneVersion(7, 'main', bigId, { count: 2, mode: 'ephemeral', minSize: '4096', opKey: key })
+    assert.equal(clones.items[0].error, 'quota')
+    assert.equal(clones.items[0].disk, undefined)
+    assert.equal(seen[0].method, 'POST')
+    assert.equal(seen[0].url.pathname, `${base}/versions/${bigId}/clone`)
+    assert.deepEqual(seen[0].body, { count: 2, mode: 'ephemeral', minSize: '4096', opKey: key })
+
+    await client.vmDisks.deleteRef(7, 'main', { name: 'golden/base' })
+    assert.equal(seen[1].url.pathname, `${base}/refs/delete`)
+    assert.deepEqual(seen[1].body, { name: 'golden/base' })
+  })
+})
+
+test('vmdisk resolveRef sends the name as a query value', async () => {
+  await withServer({ ref: { name: 'a b/c' }, version: { state: 'live' } }, async (client, seen) => {
+    const res = await client.vmDisks.resolveRef(7, 'main', 'a b/c')
+    assert.equal(res.ref.name, 'a b/c')
+    assert.equal(seen[0].url.pathname, `${base}/refs/resolve`)
+    assert.equal(seen[0].url.searchParams.get('name'), 'a b/c')
+  })
+})

@@ -875,6 +875,130 @@ interface UserLite {
 }
 ```
 
+### `VmDisk`
+
+```typescript
+interface VmDisk {
+  id: string;
+  generation: string;
+  size: string;
+  headVersion: string;
+  kind: string;
+}
+```
+
+### `VmDiskClone`
+
+```typescript
+interface VmDiskClone {
+  disk?: VmDisk;
+  session?: VmDiskSession;
+  error?: string;
+}
+```
+
+### `VmDiskClonePage`
+
+```typescript
+interface VmDiskClonePage {
+  items: VmDiskClone[];
+  next: string;
+}
+```
+
+### `VmDiskPage`
+
+```typescript
+interface VmDiskPage {
+  items: VmDisk[];
+  next: string;
+}
+```
+
+### `VmDiskRef`
+
+```typescript
+interface VmDiskRef {
+  name: string;
+  id: string;
+  version: string;
+  fixed: boolean;
+  createdAt: number;
+  creatorFork: number;
+}
+```
+
+### `VmDiskRefPage`
+
+```typescript
+interface VmDiskRefPage {
+  items: VmDiskRef[];
+  next: string;
+}
+```
+
+### `VmDiskResolvedRef`
+
+```typescript
+interface VmDiskResolvedRef {
+  ref: VmDiskRef;
+  version: VmDiskVersion;
+}
+```
+
+### `VmDiskSession`
+
+```typescript
+interface VmDiskSession {
+  id: string;
+  disk: string;
+  base: string;
+  host: string;
+  epoch: string;
+  mode: string;
+  state: string;
+  readOnly: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+```
+
+### `VmDiskSessionPage`
+
+```typescript
+interface VmDiskSessionPage {
+  items: VmDiskSession[];
+  next: string;
+}
+```
+
+### `VmDiskVersion`
+
+```typescript
+interface VmDiskVersion {
+  id: string;
+  parent: string;
+  disk: string;
+  size: string;
+  logicalBytes: string;
+  physicalBytes: string;
+  createdAt: number;
+  pins: number;
+  state: string;
+  flattened: boolean;
+  delta: boolean;
+}
+```
+
+### `VmDiskVersionPage`
+
+```typescript
+interface VmDiskVersionPage {
+  items: VmDiskVersion[];
+  next: string;
+}
+```
+
 ### `Volume`
 
 ```typescript
@@ -1999,6 +2123,222 @@ Query params:
   cursor?: number;
   limit?: number;  // default: 20
   kind?: string;
+}
+```
+
+### VmDisks
+
+Accessor: `client.vmDisks`
+
+#### `listDisks` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
+
+```typescript
+client.vmDisks.listDisks(volumeId: number, forkName: string, kind?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskPage>;
+```
+
+Query params:
+
+```typescript
+{
+  kind?: string;
+  after?: string;
+  limit?: number;
+}
+```
+
+#### `getDisk` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId
+
+```typescript
+client.vmDisks.getDisk(volumeId: number, forkName: string, diskId: string, signal?: AbortSignal): Promise<VmDisk>;
+```
+
+#### `listVersions` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
+
+```typescript
+client.vmDisks.listVersions(volumeId: number, forkName: string, disk?: string, parent?: string, state?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskVersionPage>;
+```
+
+Query params:
+
+```typescript
+{
+  disk?: string;
+  parent?: string;
+  state?: string;
+  after?: string;
+  limit?: number;
+}
+```
+
+#### `getVersion` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId
+
+```typescript
+client.vmDisks.getVersion(volumeId: number, forkName: string, versionId: string, signal?: AbortSignal): Promise<VmDiskVersion>;
+```
+
+#### `listChildren` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/children
+
+```typescript
+client.vmDisks.listChildren(volumeId: number, forkName: string, versionId: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskVersionPage>;
+```
+
+Query params:
+
+```typescript
+{
+  after?: string;
+  limit?: number;
+}
+```
+
+#### `cloneVersion` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/clone
+
+```typescript
+client.vmDisks.cloneVersion(volumeId: number, forkName: string, versionId: string, req: CloneVmDiskVersionRequest, signal?: AbortSignal): Promise<VmDiskClonePage>;
+```
+
+Request body:
+
+```typescript
+{
+  count: number;
+  kind?: string;
+  mode?: string;
+  minSize?: string;
+  opKey?: string;
+}
+```
+
+#### `listRefs` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs
+
+```typescript
+client.vmDisks.listRefs(volumeId: number, forkName: string, prefix?: string, version?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskRefPage>;
+```
+
+Query params:
+
+```typescript
+{
+  prefix?: string;
+  version?: string;
+  after?: string;
+  limit?: number;
+}
+```
+
+#### `resolveRef` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/resolve
+
+```typescript
+client.vmDisks.resolveRef(volumeId: number, forkName: string, name: string, signal?: AbortSignal): Promise<VmDiskResolvedRef>;
+```
+
+Query params:
+
+```typescript
+{
+  name: string;
+}
+```
+
+#### `createRef` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs
+
+```typescript
+client.vmDisks.createRef(volumeId: number, forkName: string, req: CreateVmDiskRefRequest, signal?: AbortSignal): Promise<VmDiskRef>;
+```
+
+Request body:
+
+```typescript
+{
+  name: string;
+  versionId: string;
+  fixed?: boolean;
+  opKey?: string;
+}
+```
+
+#### `moveRef` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/move
+
+```typescript
+client.vmDisks.moveRef(volumeId: number, forkName: string, req: MoveVmDiskRefRequest, signal?: AbortSignal): Promise<VmDiskRef>;
+```
+
+Request body:
+
+```typescript
+{
+  name: string;
+  expectVersionId: string;
+  newVersionId: string;
+  opKey?: string;
+}
+```
+
+#### `deleteRef` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/delete
+
+```typescript
+client.vmDisks.deleteRef(volumeId: number, forkName: string, req: DeleteVmDiskRefRequest, signal?: AbortSignal): Promise<void>;
+```
+
+Request body:
+
+```typescript
+{
+  name: string;
+  expectVersionId?: string;
+  opKey?: string;
+}
+```
+
+#### `listSessions` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions
+
+```typescript
+client.vmDisks.listSessions(volumeId: number, forkName: string, state?: string, host?: string, disk?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskSessionPage>;
+```
+
+Query params:
+
+```typescript
+{
+  state?: string;
+  host?: string;
+  disk?: string;
+  after?: string;
+  limit?: number;
+}
+```
+
+#### `getSession` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId
+
+```typescript
+client.vmDisks.getSession(volumeId: number, forkName: string, sessionId: string, signal?: AbortSignal): Promise<VmDiskSession>;
+```
+
+#### `detachSession` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId/detach
+
+```typescript
+client.vmDisks.detachSession(volumeId: number, forkName: string, sessionId: string, req: DetachVmDiskSessionRequest, signal?: AbortSignal): Promise<VmDiskSession>;
+```
+
+Request body:
+
+```typescript
+{
+  epoch?: string;
+}
+```
+
+#### `discardSession` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId/discard
+
+```typescript
+client.vmDisks.discardSession(volumeId: number, forkName: string, sessionId: string, req: DiscardVmDiskSessionRequest, signal?: AbortSignal): Promise<VmDiskSession>;
+```
+
+Request body:
+
+```typescript
+{
+  epoch?: string;
 }
 ```
 

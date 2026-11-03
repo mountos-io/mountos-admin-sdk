@@ -943,6 +943,130 @@ type UserLite struct {
 }
 ```
 
+### `VmDisk`
+
+```go
+type VmDisk struct {
+    ID                       string                   `json:"id"`
+    Generation               string                   `json:"generation"`
+    Size                     string                   `json:"size"`
+    HeadVersion              string                   `json:"headVersion"`
+    Kind                     string                   `json:"kind"`
+}
+```
+
+### `VmDiskClone`
+
+```go
+type VmDiskClone struct {
+    Disk                     VmDisk                   `json:"disk,omitempty"`
+    Session                  VmDiskSession            `json:"session,omitempty"`
+    Error                    *string                  `json:"error,omitempty"`
+}
+```
+
+### `VmDiskClonePage`
+
+```go
+type VmDiskClonePage struct {
+    Items                    []VmDiskClone            `json:"items"`
+    Next                     string                   `json:"next"`
+}
+```
+
+### `VmDiskPage`
+
+```go
+type VmDiskPage struct {
+    Items                    []VmDisk                 `json:"items"`
+    Next                     string                   `json:"next"`
+}
+```
+
+### `VmDiskRef`
+
+```go
+type VmDiskRef struct {
+    Name                     string                   `json:"name"`
+    ID                       string                   `json:"id"`
+    Version                  string                   `json:"version"`
+    Fixed                    bool                     `json:"fixed"`
+    CreatedAt                int64                    `json:"createdAt"`
+    CreatorFork              int64                    `json:"creatorFork"`
+}
+```
+
+### `VmDiskRefPage`
+
+```go
+type VmDiskRefPage struct {
+    Items                    []VmDiskRef              `json:"items"`
+    Next                     string                   `json:"next"`
+}
+```
+
+### `VmDiskResolvedRef`
+
+```go
+type VmDiskResolvedRef struct {
+    Ref                      VmDiskRef                `json:"ref"`
+    Version                  VmDiskVersion            `json:"version"`
+}
+```
+
+### `VmDiskSession`
+
+```go
+type VmDiskSession struct {
+    ID                       string                   `json:"id"`
+    Disk                     string                   `json:"disk"`
+    Base                     string                   `json:"base"`
+    Host                     string                   `json:"host"`
+    Epoch                    string                   `json:"epoch"`
+    Mode                     string                   `json:"mode"`
+    State                    string                   `json:"state"`
+    ReadOnly                 bool                     `json:"readOnly"`
+    CreatedAt                int64                    `json:"createdAt"`
+    UpdatedAt                int64                    `json:"updatedAt"`
+}
+```
+
+### `VmDiskSessionPage`
+
+```go
+type VmDiskSessionPage struct {
+    Items                    []VmDiskSession          `json:"items"`
+    Next                     string                   `json:"next"`
+}
+```
+
+### `VmDiskVersion`
+
+```go
+type VmDiskVersion struct {
+    ID                       string                   `json:"id"`
+    Parent                   string                   `json:"parent"`
+    Disk                     string                   `json:"disk"`
+    Size                     string                   `json:"size"`
+    LogicalBytes             string                   `json:"logicalBytes"`
+    PhysicalBytes            string                   `json:"physicalBytes"`
+    CreatedAt                int64                    `json:"createdAt"`
+    Pins                     int64                    `json:"pins"`
+    State                    string                   `json:"state"`
+    Flattened                bool                     `json:"flattened"`
+    Delta                    bool                     `json:"delta"`
+}
+```
+
+### `VmDiskVersionPage`
+
+```go
+type VmDiskVersionPage struct {
+    Items                    []VmDiskVersion          `json:"items"`
+    Next                     string                   `json:"next"`
+}
+```
+
 ### `Volume`
 
 ```go
@@ -2203,6 +2327,160 @@ type VolumeForkSearchListOptions struct {
     Cursor               int64        `url:"cursor"`
     Limit                int          `url:"limit"` // default: 20
     Kind                 string       `url:"kind"`
+}
+```
+
+### VmDisks
+
+Accessor: `client.VmDisks`
+
+#### `ListDisks` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
+
+```go
+func (s *VmDisksService) ListDisks(ctx context.Context, volumeID int64, forkName string, kind string, after string, limit int) (*VmDiskPage, error)
+```
+
+#### `GetDisk` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId
+
+```go
+func (s *VmDisksService) GetDisk(ctx context.Context, volumeID int64, forkName string, diskID string) (*VmDisk, error)
+```
+
+#### `ListVersions` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
+
+```go
+func (s *VmDisksService) ListVersions(ctx context.Context, volumeID int64, forkName string, disk string, parent string, state string, after string, limit int) (*VmDiskVersionPage, error)
+```
+
+#### `GetVersion` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId
+
+```go
+func (s *VmDisksService) GetVersion(ctx context.Context, volumeID int64, forkName string, versionID string) (*VmDiskVersion, error)
+```
+
+#### `ListChildren` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/children
+
+```go
+func (s *VmDisksService) ListChildren(ctx context.Context, volumeID int64, forkName string, versionID string, after string, limit int) (*VmDiskVersionPage, error)
+```
+
+#### `CloneVersion` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/clone
+
+```go
+func (s *VmDisksService) CloneVersion(ctx context.Context, volumeID int64, forkName string, versionID string, req *CloneVmDiskVersionRequest) (*VmDiskClonePage, error)
+```
+
+Request body:
+
+```go
+type CloneVmDiskVersionRequest struct {
+    Count                    int32                    `json:"count"`
+    Kind                     *string                  `json:"kind,omitempty"`
+    Mode                     *string                  `json:"mode,omitempty"`
+    MinSize                  *string                  `json:"minSize,omitempty"`
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
+#### `ListRefs` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs
+
+```go
+func (s *VmDisksService) ListRefs(ctx context.Context, volumeID int64, forkName string, prefix string, version string, after string, limit int) (*VmDiskRefPage, error)
+```
+
+#### `ResolveRef` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/resolve
+
+```go
+func (s *VmDisksService) ResolveRef(ctx context.Context, volumeID int64, forkName string, name string) (*VmDiskResolvedRef, error)
+```
+
+#### `CreateRef` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs
+
+```go
+func (s *VmDisksService) CreateRef(ctx context.Context, volumeID int64, forkName string, req *CreateVmDiskRefRequest) (*VmDiskRef, error)
+```
+
+Request body:
+
+```go
+type CreateVmDiskRefRequest struct {
+    Name                     string                   `json:"name"`
+    VersionID                string                   `json:"versionId"`
+    Fixed                    *bool                    `json:"fixed,omitempty"`
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
+#### `MoveRef` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/move
+
+```go
+func (s *VmDisksService) MoveRef(ctx context.Context, volumeID int64, forkName string, req *MoveVmDiskRefRequest) (*VmDiskRef, error)
+```
+
+Request body:
+
+```go
+type MoveVmDiskRefRequest struct {
+    Name                     string                   `json:"name"`
+    ExpectVersionID          string                   `json:"expectVersionId"`
+    NewVersionID             string                   `json:"newVersionId"`
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
+#### `DeleteRef` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/refs/delete
+
+```go
+func (s *VmDisksService) DeleteRef(ctx context.Context, volumeID int64, forkName string, req *DeleteVmDiskRefRequest) error
+```
+
+Request body:
+
+```go
+type DeleteVmDiskRefRequest struct {
+    Name                     string                   `json:"name"`
+    ExpectVersionID          *string                  `json:"expectVersionId,omitempty"`
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
+#### `ListSessions` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions
+
+```go
+func (s *VmDisksService) ListSessions(ctx context.Context, volumeID int64, forkName string, state string, host string, disk string, after string, limit int) (*VmDiskSessionPage, error)
+```
+
+#### `GetSession` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId
+
+```go
+func (s *VmDisksService) GetSession(ctx context.Context, volumeID int64, forkName string, sessionID string) (*VmDiskSession, error)
+```
+
+#### `DetachSession` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId/detach
+
+```go
+func (s *VmDisksService) DetachSession(ctx context.Context, volumeID int64, forkName string, sessionID string, req *DetachVmDiskSessionRequest) (*VmDiskSession, error)
+```
+
+Request body:
+
+```go
+type DetachVmDiskSessionRequest struct {
+    Epoch                    *string                  `json:"epoch,omitempty"`
+}
+```
+
+#### `DiscardSession` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions/:sessionId/discard
+
+```go
+func (s *VmDisksService) DiscardSession(ctx context.Context, volumeID int64, forkName string, sessionID string, req *DiscardVmDiskSessionRequest) (*VmDiskSession, error)
+```
+
+Request body:
+
+```go
+type DiscardVmDiskSessionRequest struct {
+    Epoch                    *string                  `json:"epoch,omitempty"`
 }
 ```
 
