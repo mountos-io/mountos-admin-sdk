@@ -1742,7 +1742,7 @@ type MoveVolumesStorageResponse struct {
 #### `ListCopysets` - GET /api/v1/storages/:storageId/copysets
 
 ```go
-func (s *StoragesService) ListCopysets(ctx context.Context, storageID int64, state string, includeRetired bool) ([]Copyset, error)
+func (s *StoragesService) ListCopysets(ctx context.Context, storageID int64, state string, includeRetired bool, limit int, offset int) ([]Copyset, error)
 ```
 
 #### `GetCopysetStatus` - GET /api/v1/storages/:storageId/copysets/:copysetId

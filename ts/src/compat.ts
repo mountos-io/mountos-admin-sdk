@@ -109,7 +109,7 @@ declare module './client_gen.js' {
 StoragesResource.prototype.listPairs = function (
   this: StoragesResource, storageId: number, state?: string, includeRetired?: boolean, signal?: AbortSignal,
 ): Promise<Copyset[]> {
-  return this.listCopysets(storageId, state, includeRetired, signal)
+  return this.listCopysets(storageId, state, includeRetired, undefined, undefined, signal)
 }
 
 StoragesResource.prototype.getPairStatus = function (
