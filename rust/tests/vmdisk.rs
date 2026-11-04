@@ -1,10 +1,13 @@
 //! Contract test for the vm_disk resources: ids are decimal strings that keep
 //! all 64 bits, a list page hands `next` back as `after`, and a clone and a
-//! ref delete send the documented JSON body to the documented route.
+//! ref delete send the documented JSON body to the documented route. Host
+//! enrolment sends its label and revoke names the host in the path.
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use mountos_admin_sdk::{Client, CloneVmDiskVersionRequest, Config, DeleteVmDiskRefRequest};
+use mountos_admin_sdk::{
+    Client, CloneVmDiskVersionRequest, Config, DeleteVmDiskRefRequest, EnrolVmDiskHostRequest,
+};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::thread;
@@ -168,5 +171,52 @@ async fn vmdisk_resolve_ref_sends_the_name_as_a_query_value() {
             .starts_with(&format!("GET {BASE}/refs/resolve?name=a")),
         "{}",
         seen[0].0
+    );
+}
+
+#[tokio::test]
+async fn vmdisk_hosts_enrol_list_and_revoke_use_the_documented_routes() {
+    const HOSTS: &str = "/api/v1/volumes/7/vmdisk/hosts";
+    let data = serde_json::json!({
+        "hostId": BIG_ID, "apiKey": "K", "apiSecret": "S",
+        "hosts": [
+            {"hostId": BIG_ID, "name": "a", "apiKey": "K", "createdAt": "2026-11-04T00:00:00Z", "revokedAt": "2026-11-05T00:00:00Z"},
+            {"hostId": "2", "name": "b", "apiKey": "L", "createdAt": "2026-11-04T00:00:00Z"},
+        ],
+    });
+    let (base_url, handle) = fixture_server(data, 3);
+    let c = client(base_url);
+
+    let mut req = EnrolVmDiskHostRequest::default();
+    req.name = Some("node-a".to_string());
+    let enrolled = c.vm_disk_hosts.enrol(7, &req).await.expect("enrol");
+    assert_eq!(enrolled.host_id, BIG_ID);
+    assert_eq!(enrolled.api_secret, "S");
+
+    let list = c.vm_disk_hosts.list(7).await.expect("list");
+    assert!(list.hosts[0].revoked_at.is_some());
+    assert!(list.hosts[1].revoked_at.is_none());
+
+    c.vm_disk_hosts.revoke(7, BIG_ID).await.expect("revoke");
+
+    let seen = handle.join().expect("server thread");
+    assert!(
+        seen[0].0.starts_with(&format!("POST {HOSTS} ")),
+        "{}",
+        seen[0].0
+    );
+    let body: serde_json::Value = serde_json::from_str(&seen[0].1).expect("enrol body");
+    assert_eq!(body, serde_json::json!({"name": "node-a"}));
+    assert!(
+        seen[1].0.starts_with(&format!("GET {HOSTS} ")),
+        "{}",
+        seen[1].0
+    );
+    assert!(
+        seen[2]
+            .0
+            .starts_with(&format!("POST {HOSTS}/{BIG_ID}/revoke ")),
+        "{}",
+        seen[2].0
     );
 }

@@ -24,14 +24,14 @@ import type {
   VmDisk, VmDiskVersionPage, VmDiskVersion, CloneVmDiskVersionRequest, VmDiskClonePage, 
   VmDiskRefPage, VmDiskResolvedRef, CreateVmDiskRefRequest, VmDiskRef, 
   MoveVmDiskRefRequest, DeleteVmDiskRefRequest, VmDiskSessionPage, VmDiskSession, 
-  DetachVmDiskSessionRequest, DiscardVmDiskSessionRequest, AuditLog, AuditLogListOptions, 
-  RegionAuditLogListOptions, ServiceNode, NodeStatsSample, ClientSession, 
-  ClientSessionListOptions, SessionSummary, MountReportResponse, SupportBundle, 
-  DiscoverMetaResponse, MetricsTarget, GenerateMetricTokenRequest, MetricsTokenResponse, 
-  DashboardStats, LicenseDetails, LicenseTerms, LoadLicenseRequest, LicenseLoadResult, 
-  LicenseList, ServiceAlert, AlertListOptions, AlertCountResponse, RegionAlert, 
-  RegionAlertListOptions, GCWorkerEvent, GCWorkerEventListOptions, 
-  GCWorkerEventHistogramResponse, GCWorkerEventGoalsResponse,
+  DetachVmDiskSessionRequest, DiscardVmDiskSessionRequest, EnrolVmDiskHostRequest, 
+  VmDiskHostKey, VmDiskHost, AuditLog, AuditLogListOptions, RegionAuditLogListOptions, 
+  ServiceNode, NodeStatsSample, ClientSession, ClientSessionListOptions, SessionSummary, 
+  MountReportResponse, SupportBundle, DiscoverMetaResponse, MetricsTarget, 
+  GenerateMetricTokenRequest, MetricsTokenResponse, DashboardStats, LicenseDetails, 
+  LicenseTerms, LoadLicenseRequest, LicenseLoadResult, LicenseList, ServiceAlert, 
+  AlertListOptions, AlertCountResponse, RegionAlert, RegionAlertListOptions, GCWorkerEvent, 
+  GCWorkerEventListOptions, GCWorkerEventHistogramResponse, GCWorkerEventGoalsResponse,
 } from './types_gen.js'
 
 export type RequestFn = <T>(method: string, path: string, body?: unknown, signal?: AbortSignal) => Promise<T>
@@ -56,6 +56,7 @@ export interface AdminClient {
   readonly volumeForkEntries: VolumeForkEntriesResource
   readonly volumeForkSearches: VolumeForkSearchesResource
   readonly vmDisks: VmDisksResource
+  readonly vmDiskHosts: VmDiskHostsResource
   readonly auditLogs: AuditLogsResource
   readonly regionAuditLogs: RegionAuditLogsResource
   readonly serviceNodes: ServiceNodesResource
@@ -84,6 +85,7 @@ export function createClient(request: RequestFn): AdminClient {
   let _volumeForkEntries: VolumeForkEntriesResource | undefined
   let _volumeForkSearches: VolumeForkSearchesResource | undefined
   let _vmDisks: VmDisksResource | undefined
+  let _vmDiskHosts: VmDiskHostsResource | undefined
   let _auditLogs: AuditLogsResource | undefined
   let _regionAuditLogs: RegionAuditLogsResource | undefined
   let _serviceNodes: ServiceNodesResource | undefined
@@ -109,6 +111,7 @@ export function createClient(request: RequestFn): AdminClient {
     get volumeForkEntries() { return _volumeForkEntries ??= new VolumeForkEntriesResource(client) },
     get volumeForkSearches() { return _volumeForkSearches ??= new VolumeForkSearchesResource(client) },
     get vmDisks() { return _vmDisks ??= new VmDisksResource(client) },
+    get vmDiskHosts() { return _vmDiskHosts ??= new VmDiskHostsResource(client) },
     get auditLogs() { return _auditLogs ??= new AuditLogsResource(client) },
     get regionAuditLogs() { return _regionAuditLogs ??= new RegionAuditLogsResource(client) },
     get serviceNodes() { return _serviceNodes ??= new ServiceNodesResource(client) },
@@ -549,6 +552,22 @@ export class VmDisksResource {
 
   discardSession(volumeId: number, forkName: string, sessionId: string, req: DiscardVmDiskSessionRequest, signal?: AbortSignal): Promise<VmDiskSession> {
     return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/sessions/${encodeURIComponent(sessionId)}/discard`, req, signal)
+  }
+}
+
+export class VmDiskHostsResource {
+  constructor(private client: Client) {}
+
+  enrol(volumeId: number, req: EnrolVmDiskHostRequest, signal?: AbortSignal): Promise<VmDiskHostKey> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/vmdisk/hosts`, req, signal)
+  }
+
+  list(volumeId: number, signal?: AbortSignal): Promise<{ hosts: VmDiskHost[] }> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/vmdisk/hosts`, undefined, signal)
+  }
+
+  revoke(volumeId: number, hostId: string, signal?: AbortSignal): Promise<void> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/vmdisk/hosts/${encodeURIComponent(hostId)}/revoke`, undefined, signal)
   }
 }
 

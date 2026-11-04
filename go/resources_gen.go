@@ -1024,6 +1024,29 @@ func (s *VmDisksService) DiscardSession(ctx context.Context, volumeID int64, for
 	return decodeJSON[VmDiskSession](data)
 }
 
+type VmDiskHostsService struct{ c *Client }
+
+func (s *VmDiskHostsService) Enrol(ctx context.Context, volumeID int64, req *EnrolVmDiskHostRequest) (*VmDiskHostKey, error) {
+	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/vmdisk/hosts", strconv.FormatInt(volumeID, 10)), req)
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskHostKey](data)
+}
+
+func (s *VmDiskHostsService) List(ctx context.Context, volumeID int64) (*ListVmDiskHostResponse, error) {
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/vmdisk/hosts", strconv.FormatInt(volumeID, 10)))
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[ListVmDiskHostResponse](data)
+}
+
+func (s *VmDiskHostsService) Revoke(ctx context.Context, volumeID int64, hostID string) error {
+	_, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/vmdisk/hosts/%s/revoke", strconv.FormatInt(volumeID, 10), url.PathEscape(hostID)), nil)
+	return err
+}
+
 type AuditLogsService struct{ c *Client }
 
 func (s *AuditLogsService) List(ctx context.Context, opts AuditLogListOptions) (*CursorPaginatedResponse[AuditLog], error) {

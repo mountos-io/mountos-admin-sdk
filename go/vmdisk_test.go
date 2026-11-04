@@ -1,6 +1,7 @@
 // Contract test for the vm_disk resources: ids are decimal strings that keep
 // all 64 bits, a list page hands next back as after, and a clone and a ref
-// delete send the documented JSON body to the documented route.
+// delete send the documented JSON body to the documented route. Host enrolment
+// sends its label and revoke names the host in the path.
 package sdk_test
 
 import (
@@ -122,5 +123,42 @@ func TestVmDiskResolveRefSendsNameAsQuery(t *testing.T) {
 	}
 	if got[0].path != vmdiskBase+"/refs/resolve" || got[0].query.Get("name") != "a b/c" {
 		t.Errorf("request path %q query %v, want name in the query", got[0].path, got[0].query)
+	}
+}
+
+func TestVmDiskHostsEnrolListRevoke(t *testing.T) {
+	const hostsBase = "/api/v1/volumes/7/vmdisk/hosts"
+	var got []vmdiskRequest
+	c := vmdiskServer(t, `{"hostId":"`+bigID+`","apiKey":"K","apiSecret":"S","hosts":[{"hostId":"`+bigID+`","name":"a","apiKey":"K","createdAt":"2026-11-04T00:00:00Z","revokedAt":"2026-11-05T00:00:00Z"},{"hostId":"2","name":"b","apiKey":"L","createdAt":"2026-11-04T00:00:00Z"}]}`, &got)
+	ctx := context.Background()
+
+	name := "node-a"
+	enrolled, err := c.VmDiskHosts.Enrol(ctx, 7, &sdk.EnrolVmDiskHostRequest{Name: &name})
+	if err != nil {
+		t.Fatalf("Enrol: %v", err)
+	}
+	if enrolled.HostID != bigID || enrolled.APIKey != "K" || enrolled.APISecret != "S" {
+		t.Errorf("enrol answer = %+v", enrolled)
+	}
+	if got[0].method != http.MethodPost || got[0].path != hostsBase || len(got[0].body) != 1 || got[0].body["name"] != name {
+		t.Errorf("enrol request = %s %s %v", got[0].method, got[0].path, got[0].body)
+	}
+
+	list, err := c.VmDiskHosts.List(ctx, 7)
+	if err != nil {
+		t.Fatalf("List: %v", err)
+	}
+	if len(list.Hosts) != 2 || list.Hosts[0].HostID != bigID || list.Hosts[0].RevokedAt == nil || list.Hosts[1].RevokedAt != nil {
+		t.Errorf("hosts = %+v", list.Hosts)
+	}
+	if got[1].method != http.MethodGet || got[1].path != hostsBase {
+		t.Errorf("list request = %s %s", got[1].method, got[1].path)
+	}
+
+	if err := c.VmDiskHosts.Revoke(ctx, 7, bigID); err != nil {
+		t.Fatalf("Revoke: %v", err)
+	}
+	if got[2].method != http.MethodPost || got[2].path != hostsBase+"/"+bigID+"/revoke" {
+		t.Errorf("revoke request = %s %s", got[2].method, got[2].path)
 	}
 }

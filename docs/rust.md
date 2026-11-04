@@ -959,6 +959,28 @@ pub struct VmDiskClonePage {
 }
 ```
 
+### `VmDiskHost`
+
+```rust
+pub struct VmDiskHost {
+    pub host_id: String,
+    pub name: String,
+    pub api_key: String,
+    pub created_at: String,
+    pub revoked_at: Option<String>,
+}
+```
+
+### `VmDiskHostKey`
+
+```rust
+pub struct VmDiskHostKey {
+    pub host_id: String,
+    pub api_key: String,
+    pub api_secret: String,
+}
+```
+
 ### `VmDiskPage`
 
 ```rust
@@ -2467,6 +2489,44 @@ Request body:
 pub struct DiscardVmDiskSessionRequest {
     pub epoch: Option<String>,
 }
+```
+
+### VmDiskHosts
+
+Accessor: `client.vm_disk_hosts`
+
+#### `enrol` - POST /api/v1/volumes/:volumeId/vmdisk/hosts
+
+```rust
+pub async fn enrol(&self, volume_id: i64, req: &EnrolVmDiskHostRequest) -> Result<VmDiskHostKey, Error>
+```
+
+Request body:
+
+```rust
+pub struct EnrolVmDiskHostRequest {
+    pub name: Option<String>,
+}
+```
+
+#### `list` - GET /api/v1/volumes/:volumeId/vmdisk/hosts
+
+```rust
+pub async fn list(&self, volume_id: i64) -> Result<ListVmDiskHostResponse, Error>
+```
+
+Response body:
+
+```rust
+pub struct ListVmDiskHostResponse {
+    pub hosts: Vec<VmDiskHost>,
+}
+```
+
+#### `revoke` - POST /api/v1/volumes/:volumeId/vmdisk/hosts/:hostId/revoke
+
+```rust
+pub async fn revoke(&self, volume_id: i64, host_id: &str) -> Result<(), Error>
 ```
 
 ### AuditLogs

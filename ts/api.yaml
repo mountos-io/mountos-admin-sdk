@@ -888,6 +888,22 @@ types:
     - "items: VmDiskClone[]"
     - "next: string"
 
+  # The answer of an enrol. apiSecret shows in this answer only.
+  VmDiskHostKey:
+    - "hostId: string"
+    - "apiKey: string"
+    - "apiSecret: string"
+
+  # One enrolled host. hostId is a decimal string. apiKey is the key id of the
+  # host, never the secret. createdAt and revokedAt are RFC 3339 times.
+  # revokedAt is absent for a live host.
+  VmDiskHost:
+    - "hostId: string"
+    - "name: string"
+    - "apiKey: string"
+    - "createdAt: string"
+    - "revokedAt: string?"
+
 resources:
   - name: Accounts
     path: /accounts
@@ -1922,6 +1938,38 @@ resources:
         request:
           - "epoch: string?"
         responseType: VmDiskSession
+
+  # Host enrolment of one vm_disk volume. A host belongs to the volume, not to
+  # a fork. Every route answers 400 for a volume of another type. A user-role
+  # caller sees only its own volume. Enrol and revoke need a system admin.
+  - name: VmDiskHosts
+    path: /volumes/:volumeId/vmdisk/hosts
+    pathParamTypes:
+      hostId: string
+    endpoints:
+      # Makes a host and its key pair. The answer holds apiSecret once. The
+      # server stores no copy that it can show again, so the caller must save
+      # the secret at once. name is a label of at most 64 characters. A volume
+      # holds at most 256 live hosts and 1024 host records.
+      - action: enrol
+        method: POST
+        path: ""
+        request:
+          - "name: string?"
+        responseType: VmDiskHostKey
+
+      # Revoked hosts stay in the list. A list never holds a secret.
+      - action: list
+        method: GET
+        path: ""
+        response:
+          - "hosts: VmDiskHost[]"
+
+      # The key of the host stops working at once. A host that is unknown or
+      # already revoked answers 400.
+      - action: revoke
+        method: POST
+        path: /:hostId/revoke
 
   - name: AuditLogs
     path: /audit-logs

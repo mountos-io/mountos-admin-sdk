@@ -974,6 +974,28 @@ type VmDiskClonePage struct {
 }
 ```
 
+### `VmDiskHost`
+
+```go
+type VmDiskHost struct {
+    HostID                   string                   `json:"hostId"`
+    Name                     string                   `json:"name"`
+    APIKey                   string                   `json:"apiKey"`
+    CreatedAt                string                   `json:"createdAt"`
+    RevokedAt                *string                  `json:"revokedAt,omitempty"`
+}
+```
+
+### `VmDiskHostKey`
+
+```go
+type VmDiskHostKey struct {
+    HostID                   string                   `json:"hostId"`
+    APIKey                   string                   `json:"apiKey"`
+    APISecret                string                   `json:"apiSecret"`
+}
+```
+
 ### `VmDiskPage`
 
 ```go
@@ -2482,6 +2504,44 @@ Request body:
 type DiscardVmDiskSessionRequest struct {
     Epoch                    *string                  `json:"epoch,omitempty"`
 }
+```
+
+### VmDiskHosts
+
+Accessor: `client.VmDiskHosts`
+
+#### `Enrol` - POST /api/v1/volumes/:volumeId/vmdisk/hosts
+
+```go
+func (s *VmDiskHostsService) Enrol(ctx context.Context, volumeID int64, req *EnrolVmDiskHostRequest) (*VmDiskHostKey, error)
+```
+
+Request body:
+
+```go
+type EnrolVmDiskHostRequest struct {
+    Name                     *string                  `json:"name,omitempty"`
+}
+```
+
+#### `List` - GET /api/v1/volumes/:volumeId/vmdisk/hosts
+
+```go
+func (s *VmDiskHostsService) List(ctx context.Context, volumeID int64) (*ListVmDiskHostResponse, error)
+```
+
+Response body:
+
+```go
+type ListVmDiskHostResponse struct {
+    Hosts                    []VmDiskHost             `json:"hosts"`
+}
+```
+
+#### `Revoke` - POST /api/v1/volumes/:volumeId/vmdisk/hosts/:hostId/revoke
+
+```go
+func (s *VmDiskHostsService) Revoke(ctx context.Context, volumeID int64, hostID string) error
 ```
 
 ### AuditLogs

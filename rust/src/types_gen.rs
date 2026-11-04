@@ -854,6 +854,17 @@ pub struct VmDiskSession {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[non_exhaustive]
+pub struct VmDiskHostKey {
+    #[serde(rename = "hostId")]
+    pub host_id: String,
+    #[serde(rename = "apiKey")]
+    pub api_key: String,
+    #[serde(rename = "apiSecret")]
+    pub api_secret: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AuditLog {
     pub id: i64,
     pub title: String,
@@ -1597,6 +1608,20 @@ pub struct VmDiskClone {
     pub session: Option<VmDiskSession>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskHost {
+    #[serde(rename = "hostId")]
+    pub host_id: String,
+    pub name: String,
+    #[serde(rename = "apiKey")]
+    pub api_key: String,
+    #[serde(rename = "createdAt")]
+    pub created_at: String,
+    #[serde(rename = "revokedAt", skip_serializing_if = "Option::is_none")]
+    pub revoked_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -3578,6 +3603,29 @@ impl DiscardVmDiskSessionRequest {
         self.epoch = Some(value.into());
         self
     }
+}
+
+// VmDiskHosts
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct EnrolVmDiskHostRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+impl EnrolVmDiskHostRequest {
+    /// Sets `name`.
+    pub fn with_name(mut self, value: impl Into<String>) -> Self {
+        self.name = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ListVmDiskHostResponse {
+    pub hosts: Vec<VmDiskHost>,
 }
 
 // AuditLogs

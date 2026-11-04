@@ -345,6 +345,12 @@ export interface VmDiskSession {
   updatedAt: number
 }
 
+export interface VmDiskHostKey {
+  hostId: string
+  apiKey: string
+  apiSecret: string
+}
+
 export interface AuditLog {
   id: number
   title: string
@@ -750,6 +756,14 @@ export interface VmDiskClone {
   error?: string
 }
 
+export interface VmDiskHost {
+  hostId: string
+  name: string
+  apiKey: string
+  createdAt: string
+  revokedAt?: string
+}
+
 export interface VolumeApiKey {
   apiKey: string
   name?: string
@@ -1117,6 +1131,12 @@ export interface DetachVmDiskSessionRequest {
 
 export interface DiscardVmDiskSessionRequest {
   epoch?: string
+}
+
+// VmDiskHosts
+
+export interface EnrolVmDiskHostRequest {
+  name?: string
 }
 
 // AuditLogs

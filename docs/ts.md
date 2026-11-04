@@ -906,6 +906,28 @@ interface VmDiskClonePage {
 }
 ```
 
+### `VmDiskHost`
+
+```typescript
+interface VmDiskHost {
+  hostId: string;
+  name: string;
+  apiKey: string;
+  createdAt: string;
+  revokedAt?: string;
+}
+```
+
+### `VmDiskHostKey`
+
+```typescript
+interface VmDiskHostKey {
+  hostId: string;
+  apiKey: string;
+  apiSecret: string;
+}
+```
+
 ### `VmDiskPage`
 
 ```typescript
@@ -2340,6 +2362,36 @@ Request body:
 {
   epoch?: string;
 }
+```
+
+### VmDiskHosts
+
+Accessor: `client.vmDiskHosts`
+
+#### `enrol` - POST /api/v1/volumes/:volumeId/vmdisk/hosts
+
+```typescript
+client.vmDiskHosts.enrol(volumeId: number, req: EnrolVmDiskHostRequest, signal?: AbortSignal): Promise<VmDiskHostKey>;
+```
+
+Request body:
+
+```typescript
+{
+  name?: string;
+}
+```
+
+#### `list` - GET /api/v1/volumes/:volumeId/vmdisk/hosts
+
+```typescript
+client.vmDiskHosts.list(volumeId: number, signal?: AbortSignal): Promise<{ hosts: VmDiskHost[] }>;
+```
+
+#### `revoke` - POST /api/v1/volumes/:volumeId/vmdisk/hosts/:hostId/revoke
+
+```typescript
+client.vmDiskHosts.revoke(volumeId: number, hostId: string, signal?: AbortSignal): Promise<void>;
 ```
 
 ### AuditLogs

@@ -992,6 +992,28 @@ Response data: `VmDiskSession`
 
 ---
 
+## VmDiskHosts
+
+### POST /api/v1/volumes/:volumeId/vmdisk/hosts
+Param: `volumeId`
+Request:
+```
+{
+  "name"?: string
+}
+```
+Response data: `VmDiskHostKey`
+
+### GET /api/v1/volumes/:volumeId/vmdisk/hosts
+Param: `volumeId`
+Response data: `{ "hosts": VmDiskHost[] }`
+
+### POST /api/v1/volumes/:volumeId/vmdisk/hosts/:hostId/revoke
+Param: `volumeId`
+Param: `hostId`
+
+---
+
 ## AuditLogs
 
 ### GET /api/v1/audit-logs/list
@@ -1807,6 +1829,26 @@ Response data: `GCWorkerEventGoalsResponse`
 {
   "items": VmDiskClone[],
   "next": string
+}
+```
+
+### VmDiskHost Type
+```
+{
+  "hostId": string,
+  "name": string,
+  "apiKey": string,
+  "createdAt": string,
+  "revokedAt"?: string
+}
+```
+
+### VmDiskHostKey Type
+```
+{
+  "hostId": string,
+  "apiKey": string,
+  "apiSecret": string
 }
 ```
 

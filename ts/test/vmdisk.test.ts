@@ -1,6 +1,7 @@
 // Contract test for the vm_disk resources: ids are decimal strings that keep
 // all 64 bits, a list page hands next back as after, and a clone and a ref
-// delete send the documented JSON body to the documented route.
+// delete send the documented JSON body to the documented route. Host enrolment
+// sends its label and revoke names the host in the path.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
@@ -72,5 +73,31 @@ test('vmdisk resolveRef sends the name as a query value', async () => {
     assert.equal(res.ref.name, 'a b/c')
     assert.equal(seen[0].url.pathname, `${base}/refs/resolve`)
     assert.equal(seen[0].url.searchParams.get('name'), 'a b/c')
+  })
+})
+
+test('vmdisk hosts enrol, list and revoke use the documented routes', async () => {
+  const hostsBase = '/api/v1/volumes/7/vmdisk/hosts'
+  const data = {
+    hostId: bigId, apiKey: 'K', apiSecret: 'S',
+    hosts: [{ hostId: bigId, name: 'a', apiKey: 'K', createdAt: '2026-11-04T00:00:00Z', revokedAt: '2026-11-05T00:00:00Z' }, { hostId: '2', name: 'b', apiKey: 'L', createdAt: '2026-11-04T00:00:00Z' }],
+  }
+  await withServer(data, async (client, seen) => {
+    const enrolled = await client.vmDiskHosts.enrol(7, { name: 'node-a' })
+    assert.equal(enrolled.hostId, bigId)
+    assert.equal(enrolled.apiSecret, 'S')
+    assert.equal(seen[0].method, 'POST')
+    assert.equal(seen[0].url.pathname, hostsBase)
+    assert.deepEqual(seen[0].body, { name: 'node-a' })
+
+    const list = await client.vmDiskHosts.list(7)
+    assert.equal(list.hosts[0].hostId, bigId)
+    assert.equal(list.hosts[1].revokedAt, undefined)
+    assert.equal(seen[1].method, 'GET')
+    assert.equal(seen[1].url.pathname, hostsBase)
+
+    await client.vmDiskHosts.revoke(7, bigId)
+    assert.equal(seen[2].method, 'POST')
+    assert.equal(seen[2].url.pathname, `${hostsBase}/${bigId}/revoke`)
   })
 })

@@ -2323,6 +2323,54 @@
         }
       }
     },
+    "VmDiskHost": {
+      "fields": {
+        "apiKey": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "createdAt": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "hostId": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "name": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "revokedAt": {
+          "type": "string",
+          "required": false,
+          "optional": true
+        }
+      }
+    },
+    "VmDiskHostKey": {
+      "fields": {
+        "apiKey": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "apiSecret": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "hostId": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
     "VmDiskPage": {
       "fields": {
         "items": {

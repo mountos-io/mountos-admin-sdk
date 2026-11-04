@@ -22,6 +22,7 @@ pub struct Client {
     pub volume_fork_entries: VolumeForkEntriesService,
     pub volume_fork_searches: VolumeForkSearchesService,
     pub vm_disks: VmDisksService,
+    pub vm_disk_hosts: VmDiskHostsService,
     pub audit_logs: AuditLogsService,
     pub region_audit_logs: RegionAuditLogsService,
     pub service_nodes: ServiceNodesService,
@@ -53,6 +54,7 @@ impl Client {
             volume_fork_entries: VolumeForkEntriesService { inner: Arc::clone(&inner) },
             volume_fork_searches: VolumeForkSearchesService { inner: Arc::clone(&inner) },
             vm_disks: VmDisksService { inner: Arc::clone(&inner) },
+            vm_disk_hosts: VmDiskHostsService { inner: Arc::clone(&inner) },
             audit_logs: AuditLogsService { inner: Arc::clone(&inner) },
             region_audit_logs: RegionAuditLogsService { inner: Arc::clone(&inner) },
             service_nodes: ServiceNodesService { inner: Arc::clone(&inner) },
@@ -790,6 +792,26 @@ impl VmDisksService {
 
     pub async fn discard_session(&self, volume_id: i64, fork_name: &str, session_id: &str, req: &DiscardVmDiskSessionRequest) -> Result<VmDiskSession, Error> {
         self.inner.post(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/sessions/{}/discard", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(session_id)), req).await
+    }
+}
+
+/// Operations on the `VmDiskHosts` resource.
+#[non_exhaustive]
+pub struct VmDiskHostsService {
+    inner: Arc<ClientInner>,
+}
+
+impl VmDiskHostsService {
+    pub async fn enrol(&self, volume_id: i64, req: &EnrolVmDiskHostRequest) -> Result<VmDiskHostKey, Error> {
+        self.inner.post(&format!("/api/v1/volumes/{}/vmdisk/hosts", volume_id), req).await
+    }
+
+    pub async fn list(&self, volume_id: i64) -> Result<ListVmDiskHostResponse, Error> {
+        self.inner.get(&format!("/api/v1/volumes/{}/vmdisk/hosts", volume_id), &[]).await
+    }
+
+    pub async fn revoke(&self, volume_id: i64, host_id: &str) -> Result<(), Error> {
+        self.inner.post_empty::<serde_json::Value>(&format!("/api/v1/volumes/{}/vmdisk/hosts/{}/revoke", volume_id, crate::http::encode_segment(host_id))).await.map(|_| ())
     }
 }
 

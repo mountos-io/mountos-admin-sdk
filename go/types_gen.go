@@ -550,6 +550,13 @@ type VmDiskSession struct {
 	UpdatedAt int64    `json:"updatedAt"`
 }
 
+type VmDiskHostKey struct {
+	_         struct{} // callers must name fields
+	HostID    string   `json:"hostId"`
+	APIKey    string   `json:"apiKey"`
+	APISecret string   `json:"apiSecret"`
+}
+
 type AuditLog struct {
 	_                 struct{}        // callers must name fields
 	ID                int64           `json:"id"`
@@ -995,6 +1002,15 @@ type VmDiskClone struct {
 	Disk    VmDisk        `json:"disk,omitempty"`
 	Session VmDiskSession `json:"session,omitempty"`
 	Error   *string       `json:"error,omitempty"`
+}
+
+type VmDiskHost struct {
+	_         struct{} // callers must name fields
+	HostID    string   `json:"hostId"`
+	Name      string   `json:"name"`
+	APIKey    string   `json:"apiKey"`
+	CreatedAt string   `json:"createdAt"`
+	RevokedAt *string  `json:"revokedAt,omitempty"`
 }
 
 type VolumeApiKey struct {
@@ -1558,6 +1574,18 @@ type DetachVmDiskSessionRequest struct {
 type DiscardVmDiskSessionRequest struct {
 	_     struct{} // callers must name fields
 	Epoch *string  `json:"epoch,omitempty"`
+}
+
+// VmDiskHosts
+
+type EnrolVmDiskHostRequest struct {
+	_    struct{} // callers must name fields
+	Name *string  `json:"name,omitempty"`
+}
+
+type ListVmDiskHostResponse struct {
+	_     struct{}     // callers must name fields
+	Hosts []VmDiskHost `json:"hosts"`
 }
 
 // AuditLogs
