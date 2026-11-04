@@ -2019,8 +2019,10 @@ resources:
           - "hosts: VmDiskHost[]"
 
       # The key of the host stops working at once, and the connections of the
-      # host close. A host that is unknown answers 400. A repeated revoke
-      # succeeds and drops the key again.
+      # host close. A block token that the host holds stays valid up to five
+      # minutes, so its reads of volume data end within that time. A host that
+      # is unknown answers 400. A repeated revoke succeeds and drops the key
+      # again.
       - action: revoke
         method: POST
         path: /:hostId/revoke
