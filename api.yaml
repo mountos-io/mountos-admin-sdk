@@ -2002,7 +2002,8 @@ resources:
       # Makes a host and its key pair. The answer holds apiSecret once. The
       # server stores no copy that it can show again, so the caller must save
       # the secret at once. name is a label of at most 64 characters. A volume
-      # holds at most 256 live hosts and 1024 host records.
+      # holds at most 256 live hosts and 1024 host records. A volume that
+      # holds the limit answers 400.
       - action: enrol
         method: POST
         path: ""
@@ -2017,8 +2018,9 @@ resources:
         response:
           - "hosts: VmDiskHost[]"
 
-      # The key of the host stops working at once. A host that is unknown or
-      # already revoked answers 400.
+      # The key of the host stops working at once, and the connections of the
+      # host close. A host that is unknown answers 400. A repeated revoke
+      # succeeds and drops the key again.
       - action: revoke
         method: POST
         path: /:hostId/revoke
