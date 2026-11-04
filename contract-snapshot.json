@@ -2323,6 +2323,20 @@
         }
       }
     },
+    "VmDiskCount": {
+      "fields": {
+        "count": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        },
+        "name": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
     "VmDiskHost": {
       "fields": {
         "apiKey": {
@@ -2501,6 +2515,25 @@
         }
       }
     },
+    "VmDiskSessionCount": {
+      "fields": {
+        "count": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        },
+        "mode": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "state": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
     "VmDiskSessionPage": {
       "fields": {
         "items": {
@@ -2510,6 +2543,70 @@
         },
         "next": {
           "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskSummary": {
+      "fields": {
+        "chunks": {
+          "type": "VmDiskCount[]",
+          "required": false,
+          "optional": false
+        },
+        "deadBytes": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "deadShare": {
+          "type": "float",
+          "required": false,
+          "optional": false
+        },
+        "dedupRatio": {
+          "type": "float",
+          "required": false,
+          "optional": false
+        },
+        "disks": {
+          "type": "VmDiskCount[]",
+          "required": false,
+          "optional": false
+        },
+        "liveLogicalBytes": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "livePhysicalBytes": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "packBytes": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "packLiveBytes": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "packs": {
+          "type": "VmDiskCount[]",
+          "required": false,
+          "optional": false
+        },
+        "sessions": {
+          "type": "VmDiskSessionCount[]",
+          "required": false,
+          "optional": false
+        },
+        "versions": {
+          "type": "VmDiskCount[]",
           "required": false,
           "optional": false
         }

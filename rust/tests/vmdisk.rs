@@ -220,3 +220,29 @@ async fn vmdisk_hosts_enrol_list_and_revoke_use_the_documented_routes() {
         seen[2].0
     );
 }
+
+#[tokio::test]
+async fn vmdisk_get_summary_reads_the_summary_route() {
+    let data = serde_json::json!({
+        "disks": [{"name": "root", "count": 2}], "versions": [{"name": "live", "count": 3}],
+        "sessions": [{"state": "attached", "mode": "streamed", "count": 1}],
+        "chunks": [], "packs": [{"name": "written", "count": 4}],
+        "liveLogicalBytes": BIG_ID, "livePhysicalBytes": "10", "packBytes": "40",
+        "packLiveBytes": "10", "deadBytes": "30", "deadShare": 0.75, "dedupRatio": 2.5,
+    });
+    let (base_url, handle) = fixture_server(data, 1);
+    let c = client(base_url);
+
+    let s = c.vm_disks.get_summary(7, "main").await.expect("summary");
+    assert_eq!(s.live_logical_bytes, BIG_ID);
+    assert_eq!(s.dead_share, 0.75);
+    assert_eq!(s.sessions[0].mode, "streamed");
+    assert_eq!(s.packs[0].count, 4);
+
+    let seen = handle.join().expect("server thread");
+    assert!(
+        seen[0].0.starts_with(&format!("GET {BASE}/summary ")),
+        "{}",
+        seen[0].0
+    );
+}

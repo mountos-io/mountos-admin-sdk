@@ -101,3 +101,20 @@ test('vmdisk hosts enrol, list and revoke use the documented routes', async () =
     assert.equal(seen[2].url.pathname, `${hostsBase}/${bigId}/revoke`)
   })
 })
+
+test('vmdisk getSummary reads the summary route and keeps 64-bit byte counts as strings', async () => {
+  const data = {
+    disks: [{ name: 'root', count: 2 }], versions: [{ name: 'live', count: 3 }],
+    sessions: [{ state: 'attached', mode: 'streamed', count: 1 }], chunks: [], packs: [{ name: 'written', count: 4 }],
+    liveLogicalBytes: bigId, livePhysicalBytes: '10', packBytes: '40', packLiveBytes: '10', deadBytes: '30', deadShare: 0.75, dedupRatio: 2.5,
+  }
+  await withServer(data, async (client, seen) => {
+    const s = await client.vmDisks.getSummary(7, 'main')
+    assert.equal(seen[0].method, 'GET')
+    assert.equal(seen[0].url.pathname, `${base}/summary`)
+    assert.equal(s.liveLogicalBytes, bigId)
+    assert.equal(s.deadShare, 0.75)
+    assert.equal(s.sessions[0].mode, 'streamed')
+    assert.equal(s.packs[0].count, 4)
+  })
+})

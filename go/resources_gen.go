@@ -859,6 +859,14 @@ func (s *VolumeForkSearchesService) Find(ctx context.Context, volumeID int64, fo
 
 type VmDisksService struct{ c *Client }
 
+func (s *VmDisksService) GetSummary(ctx context.Context, volumeID int64, forkName string) (*VmDiskSummary, error) {
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/summary", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName)))
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskSummary](data)
+}
+
 func (s *VmDisksService) ListDisks(ctx context.Context, volumeID int64, forkName string, kind string, after string, limit int) (*VmDiskPage, error) {
 	q := url.Values{}
 	if kind != "" {

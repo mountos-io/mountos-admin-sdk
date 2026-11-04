@@ -906,6 +906,15 @@ interface VmDiskClonePage {
 }
 ```
 
+### `VmDiskCount`
+
+```typescript
+interface VmDiskCount {
+  name: string;
+  count: number;
+}
+```
+
 ### `VmDiskHost`
 
 ```typescript
@@ -985,12 +994,41 @@ interface VmDiskSession {
 }
 ```
 
+### `VmDiskSessionCount`
+
+```typescript
+interface VmDiskSessionCount {
+  state: string;
+  mode: string;
+  count: number;
+}
+```
+
 ### `VmDiskSessionPage`
 
 ```typescript
 interface VmDiskSessionPage {
   items: VmDiskSession[];
   next: string;
+}
+```
+
+### `VmDiskSummary`
+
+```typescript
+interface VmDiskSummary {
+  disks: VmDiskCount[];
+  versions: VmDiskCount[];
+  sessions: VmDiskSessionCount[];
+  chunks: VmDiskCount[];
+  packs: VmDiskCount[];
+  liveLogicalBytes: string;
+  livePhysicalBytes: string;
+  packBytes: string;
+  packLiveBytes: string;
+  deadBytes: string;
+  deadShare: number;
+  dedupRatio: number;
 }
 ```
 
@@ -2153,6 +2191,12 @@ Query params:
 ### VmDisks
 
 Accessor: `client.vmDisks`
+
+#### `getSummary` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/summary
+
+```typescript
+client.vmDisks.getSummary(volumeId: number, forkName: string, signal?: AbortSignal): Promise<VmDiskSummary>;
+```
 
 #### `listDisks` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
 

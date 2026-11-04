@@ -974,6 +974,15 @@ type VmDiskClonePage struct {
 }
 ```
 
+### `VmDiskCount`
+
+```go
+type VmDiskCount struct {
+    Name                     string                   `json:"name"`
+    Count                    int64                    `json:"count"`
+}
+```
+
 ### `VmDiskHost`
 
 ```go
@@ -1053,12 +1062,41 @@ type VmDiskSession struct {
 }
 ```
 
+### `VmDiskSessionCount`
+
+```go
+type VmDiskSessionCount struct {
+    State                    string                   `json:"state"`
+    Mode                     string                   `json:"mode"`
+    Count                    int64                    `json:"count"`
+}
+```
+
 ### `VmDiskSessionPage`
 
 ```go
 type VmDiskSessionPage struct {
     Items                    []VmDiskSession          `json:"items"`
     Next                     string                   `json:"next"`
+}
+```
+
+### `VmDiskSummary`
+
+```go
+type VmDiskSummary struct {
+    Disks                    []VmDiskCount            `json:"disks"`
+    Versions                 []VmDiskCount            `json:"versions"`
+    Sessions                 []VmDiskSessionCount     `json:"sessions"`
+    Chunks                   []VmDiskCount            `json:"chunks"`
+    Packs                    []VmDiskCount            `json:"packs"`
+    LiveLogicalBytes         string                   `json:"liveLogicalBytes"`
+    LivePhysicalBytes        string                   `json:"livePhysicalBytes"`
+    PackBytes                string                   `json:"packBytes"`
+    PackLiveBytes            string                   `json:"packLiveBytes"`
+    DeadBytes                string                   `json:"deadBytes"`
+    DeadShare                float64                  `json:"deadShare"`
+    DedupRatio               float64                  `json:"dedupRatio"`
 }
 ```
 
@@ -2355,6 +2393,12 @@ type VolumeForkSearchListOptions struct {
 ### VmDisks
 
 Accessor: `client.VmDisks`
+
+#### `GetSummary` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/summary
+
+```go
+func (s *VmDisksService) GetSummary(ctx context.Context, volumeID int64, forkName string) (*VmDiskSummary, error)
+```
 
 #### `ListDisks` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
 

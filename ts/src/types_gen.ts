@@ -271,6 +271,21 @@ export interface ForkTreeMatch {
   mtime: number
 }
 
+export interface VmDiskSummary {
+  disks: VmDiskCount[]
+  versions: VmDiskCount[]
+  sessions: VmDiskSessionCount[]
+  chunks: VmDiskCount[]
+  packs: VmDiskCount[]
+  liveLogicalBytes: string
+  livePhysicalBytes: string
+  packBytes: string
+  packLiveBytes: string
+  deadBytes: string
+  deadShare: number
+  dedupRatio: number
+}
+
 export interface VmDiskPage {
   items: VmDisk[]
   next: string
@@ -756,12 +771,23 @@ export interface VmDiskClone {
   error?: string
 }
 
+export interface VmDiskCount {
+  name: string
+  count: number
+}
+
 export interface VmDiskHost {
   hostId: string
   name: string
   apiKey: string
   createdAt: string
   revokedAt?: string
+}
+
+export interface VmDiskSessionCount {
+  state: string
+  mode: string
+  count: number
 }
 
 export interface VolumeApiKey {

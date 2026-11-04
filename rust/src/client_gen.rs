@@ -676,6 +676,10 @@ pub struct VmDisksService {
 }
 
 impl VmDisksService {
+    pub async fn get_summary(&self, volume_id: i64, fork_name: &str) -> Result<VmDiskSummary, Error> {
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/summary", volume_id, crate::http::encode_segment(fork_name)), &[]).await
+    }
+
     pub async fn list_disks(&self, volume_id: i64, fork_name: &str, kind: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskPage, Error> {
         let mut query: Vec<(&str, String)> = Vec::new();
         if let Some(v) = kind {

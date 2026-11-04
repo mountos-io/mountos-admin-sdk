@@ -20,9 +20,9 @@ import type {
   VolumeBlockPlacementResizeResult, VolumeSizePoint, CreateVolumeForkRequest, Fork, 
   ExclusiveGrantsResponse, DeleteVolumeForkRequest, RestoreVolumeForkRequest, 
   ForkTreeEntry, VolumeForkTreeListOptions, ForkEntryDetail, ForkEntryVersion, 
-  VolumeForkEntryListOptions, ForkTreeMatch, VolumeForkSearchListOptions, VmDiskPage, 
-  VmDisk, VmDiskVersionPage, VmDiskVersion, CloneVmDiskVersionRequest, VmDiskClonePage, 
-  VmDiskRefPage, VmDiskResolvedRef, CreateVmDiskRefRequest, VmDiskRef, 
+  VolumeForkEntryListOptions, ForkTreeMatch, VolumeForkSearchListOptions, VmDiskSummary, 
+  VmDiskPage, VmDisk, VmDiskVersionPage, VmDiskVersion, CloneVmDiskVersionRequest, 
+  VmDiskClonePage, VmDiskRefPage, VmDiskResolvedRef, CreateVmDiskRefRequest, VmDiskRef, 
   MoveVmDiskRefRequest, DeleteVmDiskRefRequest, VmDiskSessionPage, VmDiskSession, 
   DetachVmDiskSessionRequest, DiscardVmDiskSessionRequest, EnrolVmDiskHostRequest, 
   VmDiskHostKey, VmDiskHost, AuditLog, AuditLogListOptions, RegionAuditLogListOptions, 
@@ -493,6 +493,10 @@ export class VolumeForkSearchesResource {
 
 export class VmDisksResource {
   constructor(private client: Client) {}
+
+  getSummary(volumeId: number, forkName: string, signal?: AbortSignal): Promise<VmDiskSummary> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/summary`, undefined, signal)
+  }
 
   listDisks(volumeId: number, forkName: string, kind?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskPage> {
     return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/disks${queryString({ kind: kind, after: after, limit: limit })}`, undefined, signal)

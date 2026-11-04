@@ -162,3 +162,24 @@ func TestVmDiskHostsEnrolListRevoke(t *testing.T) {
 		t.Errorf("revoke request = %s %s", got[2].method, got[2].path)
 	}
 }
+
+func TestVmDiskSummaryRouteAndShape(t *testing.T) {
+	var got []vmdiskRequest
+	data := `{"disks":[{"name":"root","count":2}],"versions":[{"name":"live","count":3}],"sessions":[{"state":"attached","mode":"streamed","count":1}],` +
+		`"chunks":[],"packs":[{"name":"written","count":4}],"liveLogicalBytes":"` + bigID + `","livePhysicalBytes":"10","packBytes":"40","packLiveBytes":"10","deadBytes":"30","deadShare":0.75,"dedupRatio":2.5}`
+	c := vmdiskServer(t, data, &got)
+
+	s, err := c.VmDisks.GetSummary(context.Background(), 7, "main")
+	if err != nil {
+		t.Fatalf("GetSummary: %v", err)
+	}
+	if got[0].method != http.MethodGet || got[0].path != vmdiskBase+"/summary" {
+		t.Fatalf("request %s %s, want GET %s/summary", got[0].method, got[0].path, vmdiskBase)
+	}
+	if s.LiveLogicalBytes != bigID || s.DeadShare != 0.75 || s.DedupRatio != 2.5 || len(s.Chunks) != 0 {
+		t.Fatalf("summary = %+v, want the 64-bit byte count kept as a string and the ratios as numbers", s)
+	}
+	if s.Sessions[0].State != "attached" || s.Sessions[0].Mode != "streamed" || s.Sessions[0].Count != 1 || s.Packs[0].Name != "written" || s.Packs[0].Count != 4 {
+		t.Fatalf("counts = %+v %+v", s.Sessions, s.Packs)
+	}
+}

@@ -866,6 +866,46 @@ types:
     - "session: VmDiskSession?"
     - "error: string?"
 
+  # The number of rows of one table in one state (or of one disk kind). name is
+  # a state or a kind name of the table that holds the list.
+  VmDiskCount:
+    - "name: string"
+    - "count: int64"
+
+  # The number of session rows in one state and mode.
+  VmDiskSessionCount:
+    - "state: string"
+    - "mode: string"
+    - "count: int64"
+
+  # The size of a vm_disk volume over every fork. Each list holds only the
+  # names with a count above 0, in the order of the enum. disks count by kind
+  # (root, data, memory), versions by state (live, deleting, dead, pending),
+  # chunks by state (live, dead, quarantined) and packs by state (reserved,
+  # written, floored, dead). The counts are exact at the time of the read. The
+  # byte values are stored counters, not sums over chunk rows. liveLogicalBytes
+  # and livePhysicalBytes are the sums of the live versions: the logical size of
+  # their images (0 for a version that is not flattened) and the stored bytes of
+  # the chunks that each version wrote. packBytes and packLiveBytes are the size
+  # and the live byte counter of the packs in state written or floored.
+  # deadBytes is packBytes less packLiveBytes. deadShare is deadBytes divided
+  # by packBytes (0 for no bytes). dedupRatio is liveLogicalBytes divided by
+  # packLiveBytes (0 for no live bytes): how many bytes of disk image each
+  # stored byte serves, through clones and shared chunks.
+  VmDiskSummary:
+    - "disks: VmDiskCount[]"
+    - "versions: VmDiskCount[]"
+    - "sessions: VmDiskSessionCount[]"
+    - "chunks: VmDiskCount[]"
+    - "packs: VmDiskCount[]"
+    - "liveLogicalBytes: string"
+    - "livePhysicalBytes: string"
+    - "packBytes: string"
+    - "packLiveBytes: string"
+    - "deadBytes: string"
+    - "deadShare: float"
+    - "dedupRatio: float"
+
   # A list answer holds one page. Pass next back as after for the following
   # page. next is "0" on the last page.
   VmDiskPage:
@@ -1809,6 +1849,13 @@ resources:
       versionId: string
       sessionId: string
     endpoints:
+      # Size of the whole volume, for a dashboard. One grouped read for each
+      # table, no chunk row scanned.
+      - action: getSummary
+        method: GET
+        path: /summary
+        responseType: VmDiskSummary
+
       - action: listDisks
         method: GET
         path: /disks

@@ -751,6 +751,30 @@ pub struct ForkTreeMatch {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[non_exhaustive]
+pub struct VmDiskSummary {
+    pub disks: Vec<VmDiskCount>,
+    pub versions: Vec<VmDiskCount>,
+    pub sessions: Vec<VmDiskSessionCount>,
+    pub chunks: Vec<VmDiskCount>,
+    pub packs: Vec<VmDiskCount>,
+    #[serde(rename = "liveLogicalBytes")]
+    pub live_logical_bytes: String,
+    #[serde(rename = "livePhysicalBytes")]
+    pub live_physical_bytes: String,
+    #[serde(rename = "packBytes")]
+    pub pack_bytes: String,
+    #[serde(rename = "packLiveBytes")]
+    pub pack_live_bytes: String,
+    #[serde(rename = "deadBytes")]
+    pub dead_bytes: String,
+    #[serde(rename = "deadShare")]
+    pub dead_share: f64,
+    #[serde(rename = "dedupRatio")]
+    pub dedup_ratio: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct VmDiskPage {
     pub items: Vec<VmDisk>,
     pub next: String,
@@ -1612,6 +1636,13 @@ pub struct VmDiskClone {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[non_exhaustive]
+pub struct VmDiskCount {
+    pub name: String,
+    pub count: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct VmDiskHost {
     #[serde(rename = "hostId")]
     pub host_id: String,
@@ -1622,6 +1653,14 @@ pub struct VmDiskHost {
     pub created_at: String,
     #[serde(rename = "revokedAt", skip_serializing_if = "Option::is_none")]
     pub revoked_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskSessionCount {
+    pub state: String,
+    pub mode: String,
+    pub count: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -959,6 +959,15 @@ pub struct VmDiskClonePage {
 }
 ```
 
+### `VmDiskCount`
+
+```rust
+pub struct VmDiskCount {
+    pub name: String,
+    pub count: i64,
+}
+```
+
 ### `VmDiskHost`
 
 ```rust
@@ -1038,12 +1047,41 @@ pub struct VmDiskSession {
 }
 ```
 
+### `VmDiskSessionCount`
+
+```rust
+pub struct VmDiskSessionCount {
+    pub state: String,
+    pub mode: String,
+    pub count: i64,
+}
+```
+
 ### `VmDiskSessionPage`
 
 ```rust
 pub struct VmDiskSessionPage {
     pub items: Vec<VmDiskSession>,
     pub next: String,
+}
+```
+
+### `VmDiskSummary`
+
+```rust
+pub struct VmDiskSummary {
+    pub disks: Vec<VmDiskCount>,
+    pub versions: Vec<VmDiskCount>,
+    pub sessions: Vec<VmDiskSessionCount>,
+    pub chunks: Vec<VmDiskCount>,
+    pub packs: Vec<VmDiskCount>,
+    pub live_logical_bytes: String,
+    pub live_physical_bytes: String,
+    pub pack_bytes: String,
+    pub pack_live_bytes: String,
+    pub dead_bytes: String,
+    pub dead_share: f64,
+    pub dedup_ratio: f64,
 }
 ```
 
@@ -2340,6 +2378,12 @@ pub struct VolumeForkSearchListOptions {
 ### VmDisks
 
 Accessor: `client.vm_disks`
+
+#### `get_summary` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/summary
+
+```rust
+pub async fn get_summary(&self, volume_id: i64, fork_name: &str) -> Result<VmDiskSummary, Error>
+```
 
 #### `list_disks` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
 

@@ -855,6 +855,11 @@ Response data: `{ "items": ForkTreeMatch[], "nextCursor": int64|null }`
 
 ## VmDisks
 
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/summary
+Param: `volumeId`
+Param: `forkName`
+Response data: `VmDiskSummary`
+
 ### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
 Param: `volumeId`
 Param: `forkName`
@@ -1832,6 +1837,14 @@ Response data: `GCWorkerEventGoalsResponse`
 }
 ```
 
+### VmDiskCount Type
+```
+{
+  "name": string,
+  "count": int64
+}
+```
+
 ### VmDiskHost Type
 ```
 {
@@ -1904,11 +1917,38 @@ Response data: `GCWorkerEventGoalsResponse`
 }
 ```
 
+### VmDiskSessionCount Type
+```
+{
+  "state": string,
+  "mode": string,
+  "count": int64
+}
+```
+
 ### VmDiskSessionPage Type
 ```
 {
   "items": VmDiskSession[],
   "next": string
+}
+```
+
+### VmDiskSummary Type
+```
+{
+  "disks": VmDiskCount[],
+  "versions": VmDiskCount[],
+  "sessions": VmDiskSessionCount[],
+  "chunks": VmDiskCount[],
+  "packs": VmDiskCount[],
+  "liveLogicalBytes": string,
+  "livePhysicalBytes": string,
+  "packBytes": string,
+  "packLiveBytes": string,
+  "deadBytes": string,
+  "deadShare": float,
+  "dedupRatio": float
 }
 ```
 

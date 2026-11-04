@@ -466,6 +466,22 @@ type ForkTreeMatch struct {
 	Mtime int64    `json:"mtime"`
 }
 
+type VmDiskSummary struct {
+	_                 struct{}             // callers must name fields
+	Disks             []VmDiskCount        `json:"disks"`
+	Versions          []VmDiskCount        `json:"versions"`
+	Sessions          []VmDiskSessionCount `json:"sessions"`
+	Chunks            []VmDiskCount        `json:"chunks"`
+	Packs             []VmDiskCount        `json:"packs"`
+	LiveLogicalBytes  string               `json:"liveLogicalBytes"`
+	LivePhysicalBytes string               `json:"livePhysicalBytes"`
+	PackBytes         string               `json:"packBytes"`
+	PackLiveBytes     string               `json:"packLiveBytes"`
+	DeadBytes         string               `json:"deadBytes"`
+	DeadShare         float64              `json:"deadShare"`
+	DedupRatio        float64              `json:"dedupRatio"`
+}
+
 type VmDiskPage struct {
 	_     struct{} // callers must name fields
 	Items []VmDisk `json:"items"`
@@ -1004,6 +1020,12 @@ type VmDiskClone struct {
 	Error   *string       `json:"error,omitempty"`
 }
 
+type VmDiskCount struct {
+	_     struct{} // callers must name fields
+	Name  string   `json:"name"`
+	Count int64    `json:"count"`
+}
+
 type VmDiskHost struct {
 	_         struct{} // callers must name fields
 	HostID    string   `json:"hostId"`
@@ -1011,6 +1033,13 @@ type VmDiskHost struct {
 	APIKey    string   `json:"apiKey"`
 	CreatedAt string   `json:"createdAt"`
 	RevokedAt *string  `json:"revokedAt,omitempty"`
+}
+
+type VmDiskSessionCount struct {
+	_     struct{} // callers must name fields
+	State string   `json:"state"`
+	Mode  string   `json:"mode"`
+	Count int64    `json:"count"`
 }
 
 type VolumeApiKey struct {
