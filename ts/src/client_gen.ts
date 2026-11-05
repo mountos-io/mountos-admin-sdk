@@ -21,17 +21,18 @@ import type {
   ExclusiveGrantsResponse, DeleteVolumeForkRequest, RestoreVolumeForkRequest, 
   ForkTreeEntry, VolumeForkTreeListOptions, ForkEntryDetail, ForkEntryVersion, 
   VolumeForkEntryListOptions, ForkTreeMatch, VolumeForkSearchListOptions, VmDiskSummary, 
-  VmDiskPage, VmDisk, VmDiskVersionPage, VmDiskVersion, CloneVmDiskVersionRequest, 
-  VmDiskClonePage, VmDiskRefPage, VmDiskResolvedRef, CreateVmDiskRefRequest, VmDiskRef, 
-  MoveVmDiskRefRequest, DeleteVmDiskRefRequest, VmDiskSessionPage, VmDiskSession, 
-  DetachVmDiskSessionRequest, DiscardVmDiskSessionRequest, EnrolVmDiskHostRequest, 
-  VmDiskHostKey, VmDiskHost, AuditLog, AuditLogListOptions, RegionAuditLogListOptions, 
-  ServiceNode, NodeStatsSample, ClientSession, ClientSessionListOptions, SessionSummary, 
-  MountReportResponse, SupportBundle, DiscoverMetaResponse, MetricsTarget, 
-  GenerateMetricTokenRequest, MetricsTokenResponse, DashboardStats, LicenseDetails, 
-  LicenseTerms, LoadLicenseRequest, LicenseLoadResult, LicenseList, ServiceAlert, 
-  AlertListOptions, AlertCountResponse, RegionAlert, RegionAlertListOptions, GCWorkerEvent, 
-  GCWorkerEventListOptions, GCWorkerEventHistogramResponse, GCWorkerEventGoalsResponse,
+  VmDiskPage, VmDisk, CreateVmDiskDiskRequest, VmDiskVersionPage, VmDiskVersion, 
+  CloneVmDiskVersionRequest, VmDiskClonePage, VmDiskRefPage, VmDiskResolvedRef, 
+  CreateVmDiskRefRequest, VmDiskRef, MoveVmDiskRefRequest, DeleteVmDiskRefRequest, 
+  VmDiskSessionPage, VmDiskSession, DetachVmDiskSessionRequest, 
+  DiscardVmDiskSessionRequest, EnrolVmDiskHostRequest, VmDiskHostKey, VmDiskHost, AuditLog, 
+  AuditLogListOptions, RegionAuditLogListOptions, ServiceNode, NodeStatsSample, 
+  ClientSession, ClientSessionListOptions, SessionSummary, MountReportResponse, 
+  SupportBundle, DiscoverMetaResponse, MetricsTarget, GenerateMetricTokenRequest, 
+  MetricsTokenResponse, DashboardStats, LicenseDetails, LicenseTerms, LoadLicenseRequest, 
+  LicenseLoadResult, LicenseList, ServiceAlert, AlertListOptions, AlertCountResponse, 
+  RegionAlert, RegionAlertListOptions, GCWorkerEvent, GCWorkerEventListOptions, 
+  GCWorkerEventHistogramResponse, GCWorkerEventGoalsResponse,
 } from './types_gen.js'
 
 export type RequestFn = <T>(method: string, path: string, body?: unknown, signal?: AbortSignal) => Promise<T>
@@ -504,6 +505,10 @@ export class VmDisksResource {
 
   getDisk(volumeId: number, forkName: string, diskId: string, signal?: AbortSignal): Promise<VmDisk> {
     return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/disks/${encodeURIComponent(diskId)}`, undefined, signal)
+  }
+
+  createDisk(volumeId: number, forkName: string, req: CreateVmDiskDiskRequest, signal?: AbortSignal): Promise<VmDisk> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/disks`, req, signal)
   }
 
   listVersions(volumeId: number, forkName: string, disk?: string, parent?: string, state?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskVersionPage> {

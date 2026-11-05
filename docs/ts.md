@@ -2220,6 +2220,22 @@ Query params:
 client.vmDisks.getDisk(volumeId: number, forkName: string, diskId: string, signal?: AbortSignal): Promise<VmDisk>;
 ```
 
+#### `createDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
+
+```typescript
+client.vmDisks.createDisk(volumeId: number, forkName: string, req: CreateVmDiskDiskRequest, signal?: AbortSignal): Promise<VmDisk>;
+```
+
+Request body:
+
+```typescript
+{
+  size: string;
+  kind: string;
+  opKey?: string;
+}
+```
+
 #### `listVersions` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
 
 ```typescript

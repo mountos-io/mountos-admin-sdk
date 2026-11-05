@@ -1870,6 +1870,17 @@ resources:
         path: /disks/:diskId
         responseType: VmDisk
 
+      # Makes an empty disk of size bytes. kind is root or data. size is a
+      # decimal string.
+      - action: createDisk
+        method: POST
+        path: /disks
+        request:
+          - "size: string!"
+          - "kind: string!"
+          - "opKey: string?"
+        responseType: VmDisk
+
       - action: listVersions
         method: GET
         path: /versions

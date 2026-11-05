@@ -3466,6 +3466,32 @@ impl VolumeForkSearchListOptions {
 
 #[derive(Debug, Clone, Default, Serialize)]
 #[non_exhaustive]
+pub struct CreateVmDiskDiskRequest {
+    pub size: String,
+    pub kind: String,
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl CreateVmDiskDiskRequest {
+    /// Builds the value from its required fields. Optional fields start unset.
+    pub fn new(size: impl Into<String>, kind: impl Into<String>) -> Self {
+        Self {
+            size: size.into(),
+            kind: kind.into(),
+            op_key: None,
+        }
+    }
+
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
 pub struct CloneVmDiskVersionRequest {
     pub count: i32,
     #[serde(skip_serializing_if = "Option::is_none")]

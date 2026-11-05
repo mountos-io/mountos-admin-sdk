@@ -872,6 +872,19 @@ Param: `forkName`
 Param: `diskId`
 Response data: `VmDisk`
 
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
+Param: `volumeId`
+Param: `forkName`
+Request:
+```
+{
+  "size": string(required),
+  "kind": string(required),
+  "opKey"?: string
+}
+```
+Response data: `VmDisk`
+
 ### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
 Param: `volumeId`
 Param: `forkName`

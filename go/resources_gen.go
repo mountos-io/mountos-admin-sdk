@@ -891,6 +891,14 @@ func (s *VmDisksService) GetDisk(ctx context.Context, volumeID int64, forkName s
 	return decodeJSON[VmDisk](data)
 }
 
+func (s *VmDisksService) CreateDisk(ctx context.Context, volumeID int64, forkName string, req *CreateVmDiskDiskRequest) (*VmDisk, error) {
+	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/disks", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName)), req)
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDisk](data)
+}
+
 func (s *VmDisksService) ListVersions(ctx context.Context, volumeID int64, forkName string, disk string, parent string, state string, after string, limit int) (*VmDiskVersionPage, error) {
 	q := url.Values{}
 	if disk != "" {

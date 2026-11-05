@@ -2412,6 +2412,22 @@ func (s *VmDisksService) ListDisks(ctx context.Context, volumeID int64, forkName
 func (s *VmDisksService) GetDisk(ctx context.Context, volumeID int64, forkName string, diskID string) (*VmDisk, error)
 ```
 
+#### `CreateDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
+
+```go
+func (s *VmDisksService) CreateDisk(ctx context.Context, volumeID int64, forkName string, req *CreateVmDiskDiskRequest) (*VmDisk, error)
+```
+
+Request body:
+
+```go
+type CreateVmDiskDiskRequest struct {
+    Size                     string                   `json:"size"`
+    Kind                     string                   `json:"kind"`
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
 #### `ListVersions` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
 
 ```go

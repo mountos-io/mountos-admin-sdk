@@ -2397,6 +2397,22 @@ pub async fn list_disks(&self, volume_id: i64, fork_name: &str, kind: Option<&st
 pub async fn get_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str) -> Result<VmDisk, Error>
 ```
 
+#### `create_disk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks
+
+```rust
+pub async fn create_disk(&self, volume_id: i64, fork_name: &str, req: &CreateVmDiskDiskRequest) -> Result<VmDisk, Error>
+```
+
+Request body:
+
+```rust
+pub struct CreateVmDiskDiskRequest {
+    pub size: String,
+    pub kind: String,
+    pub op_key: Option<String>,
+}
+```
+
 #### `list_versions` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
 
 ```rust

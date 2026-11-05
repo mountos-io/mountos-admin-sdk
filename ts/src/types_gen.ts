@@ -1123,6 +1123,12 @@ export interface VolumeForkSearchListOptions {
 
 // VmDisks
 
+export interface CreateVmDiskDiskRequest {
+  size: string
+  kind: string
+  opKey?: string
+}
+
 export interface CloneVmDiskVersionRequest {
   count: number
   kind?: string

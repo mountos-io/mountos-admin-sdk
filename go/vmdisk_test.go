@@ -183,3 +183,22 @@ func TestVmDiskSummaryRouteAndShape(t *testing.T) {
 		t.Fatalf("counts = %+v %+v", s.Sessions, s.Packs)
 	}
 }
+
+func TestVmDiskCreateDiskPostsSizeAndKind(t *testing.T) {
+	var got []vmdiskRequest
+	c := vmdiskServer(t, `{"id":"`+bigID+`","generation":"3","size":"1048576","headVersion":"0","kind":"data"}`, &got)
+
+	d, err := c.VmDisks.CreateDisk(context.Background(), 7, "main", &sdk.CreateVmDiskDiskRequest{Size: "1048576", Kind: "data"})
+	if err != nil {
+		t.Fatalf("CreateDisk: %v", err)
+	}
+	if d.ID != bigID || d.Kind != "data" {
+		t.Fatalf("disk = %+v", d)
+	}
+	if got[0].method != http.MethodPost || got[0].path != vmdiskBase+"/disks" {
+		t.Errorf("request = %s %s", got[0].method, got[0].path)
+	}
+	if got[0].body["size"] != "1048576" || got[0].body["kind"] != "data" {
+		t.Errorf("body = %v, want size as string and kind data", got[0].body)
+	}
+}

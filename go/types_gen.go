@@ -1563,6 +1563,13 @@ type VolumeForkSearchListOptions struct {
 
 // VmDisks
 
+type CreateVmDiskDiskRequest struct {
+	_     struct{} // callers must name fields
+	Size  string   `json:"size"`
+	Kind  string   `json:"kind"`
+	OpKey *string  `json:"opKey,omitempty"`
+}
+
 type CloneVmDiskVersionRequest struct {
 	_       struct{} // callers must name fields
 	Count   int32    `json:"count"`
