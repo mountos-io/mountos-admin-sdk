@@ -2409,6 +2409,50 @@ Request body:
 pub struct CreateVmDiskDiskRequest {
     pub size: String,
     pub kind: String,
+    pub name: Option<String>,
+    pub op_key: Option<String>,
+}
+```
+
+#### `delete_disk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/delete
+
+```rust
+pub async fn delete_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str, req: &DeleteVmDiskDiskRequest) -> Result<(), Error>
+```
+
+Request body:
+
+```rust
+pub struct DeleteVmDiskDiskRequest {
+    pub force: Option<bool>,
+    pub op_key: Option<String>,
+}
+```
+
+#### `lock_disk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/lock
+
+```rust
+pub async fn lock_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str, req: &LockVmDiskDiskRequest) -> Result<(), Error>
+```
+
+Request body:
+
+```rust
+pub struct LockVmDiskDiskRequest {
+    pub op_key: Option<String>,
+}
+```
+
+#### `unlock_disk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/unlock
+
+```rust
+pub async fn unlock_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str, req: &UnlockVmDiskDiskRequest) -> Result<(), Error>
+```
+
+Request body:
+
+```rust
+pub struct UnlockVmDiskDiskRequest {
     pub op_key: Option<String>,
 }
 ```

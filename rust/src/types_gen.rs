@@ -3469,6 +3469,8 @@ impl VolumeForkSearchListOptions {
 pub struct CreateVmDiskDiskRequest {
     pub size: String,
     pub kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
     pub op_key: Option<String>,
 }
@@ -3479,10 +3481,70 @@ impl CreateVmDiskDiskRequest {
         Self {
             size: size.into(),
             kind: kind.into(),
+            name: None,
             op_key: None,
         }
     }
 
+    /// Sets `name`.
+    pub fn with_name(mut self, value: impl Into<String>) -> Self {
+        self.name = Some(value.into());
+        self
+    }
+
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct DeleteVmDiskDiskRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub force: Option<bool>,
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl DeleteVmDiskDiskRequest {
+    /// Sets `force`.
+    pub fn with_force(mut self, value: bool) -> Self {
+        self.force = Some(value);
+        self
+    }
+
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct LockVmDiskDiskRequest {
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl LockVmDiskDiskRequest {
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct UnlockVmDiskDiskRequest {
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl UnlockVmDiskDiskRequest {
     /// Sets `op_key`.
     pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
         self.op_key = Some(value.into());

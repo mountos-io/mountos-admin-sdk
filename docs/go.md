@@ -2424,6 +2424,50 @@ Request body:
 type CreateVmDiskDiskRequest struct {
     Size                     string                   `json:"size"`
     Kind                     string                   `json:"kind"`
+    Name                     *string                  `json:"name,omitempty"`
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
+#### `DeleteDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/delete
+
+```go
+func (s *VmDisksService) DeleteDisk(ctx context.Context, volumeID int64, forkName string, diskID string, req *DeleteVmDiskDiskRequest) error
+```
+
+Request body:
+
+```go
+type DeleteVmDiskDiskRequest struct {
+    Force                    *bool                    `json:"force,omitempty"`
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
+#### `LockDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/lock
+
+```go
+func (s *VmDisksService) LockDisk(ctx context.Context, volumeID int64, forkName string, diskID string, req *LockVmDiskDiskRequest) error
+```
+
+Request body:
+
+```go
+type LockVmDiskDiskRequest struct {
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
+#### `UnlockDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/unlock
+
+```go
+func (s *VmDisksService) UnlockDisk(ctx context.Context, volumeID int64, forkName string, diskID string, req *UnlockVmDiskDiskRequest) error
+```
+
+Request body:
+
+```go
+type UnlockVmDiskDiskRequest struct {
     OpKey                    *string                  `json:"opKey,omitempty"`
 }
 ```

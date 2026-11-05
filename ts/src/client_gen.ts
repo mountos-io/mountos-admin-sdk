@@ -21,7 +21,8 @@ import type {
   ExclusiveGrantsResponse, DeleteVolumeForkRequest, RestoreVolumeForkRequest, 
   ForkTreeEntry, VolumeForkTreeListOptions, ForkEntryDetail, ForkEntryVersion, 
   VolumeForkEntryListOptions, ForkTreeMatch, VolumeForkSearchListOptions, VmDiskSummary, 
-  VmDiskPage, VmDisk, CreateVmDiskDiskRequest, VmDiskVersionPage, VmDiskVersion, 
+  VmDiskPage, VmDisk, CreateVmDiskDiskRequest, DeleteVmDiskDiskRequest, 
+  LockVmDiskDiskRequest, UnlockVmDiskDiskRequest, VmDiskVersionPage, VmDiskVersion, 
   CloneVmDiskVersionRequest, VmDiskClonePage, VmDiskRefPage, VmDiskResolvedRef, 
   CreateVmDiskRefRequest, VmDiskRef, MoveVmDiskRefRequest, DeleteVmDiskRefRequest, 
   VmDiskSessionPage, VmDiskSession, DetachVmDiskSessionRequest, 
@@ -509,6 +510,18 @@ export class VmDisksResource {
 
   createDisk(volumeId: number, forkName: string, req: CreateVmDiskDiskRequest, signal?: AbortSignal): Promise<VmDisk> {
     return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/disks`, req, signal)
+  }
+
+  deleteDisk(volumeId: number, forkName: string, diskId: string, req: DeleteVmDiskDiskRequest, signal?: AbortSignal): Promise<void> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/disks/${encodeURIComponent(diskId)}/delete`, req, signal)
+  }
+
+  lockDisk(volumeId: number, forkName: string, diskId: string, req: LockVmDiskDiskRequest, signal?: AbortSignal): Promise<void> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/disks/${encodeURIComponent(diskId)}/lock`, req, signal)
+  }
+
+  unlockDisk(volumeId: number, forkName: string, diskId: string, req: UnlockVmDiskDiskRequest, signal?: AbortSignal): Promise<void> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/disks/${encodeURIComponent(diskId)}/unlock`, req, signal)
   }
 
   listVersions(volumeId: number, forkName: string, disk?: string, parent?: string, state?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskVersionPage> {

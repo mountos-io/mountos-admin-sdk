@@ -880,10 +880,45 @@ Request:
 {
   "size": string(required),
   "kind": string(required),
+  "name"?: string,
   "opKey"?: string
 }
 ```
 Response data: `VmDisk`
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/delete
+Param: `volumeId`
+Param: `forkName`
+Param: `diskId`
+Request:
+```
+{
+  "force"?: bool,
+  "opKey"?: string
+}
+```
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/lock
+Param: `volumeId`
+Param: `forkName`
+Param: `diskId`
+Request:
+```
+{
+  "opKey"?: string
+}
+```
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/unlock
+Param: `volumeId`
+Param: `forkName`
+Param: `diskId`
+Request:
+```
+{
+  "opKey"?: string
+}
+```
 
 ### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
 Param: `volumeId`

@@ -899,6 +899,21 @@ func (s *VmDisksService) CreateDisk(ctx context.Context, volumeID int64, forkNam
 	return decodeJSON[VmDisk](data)
 }
 
+func (s *VmDisksService) DeleteDisk(ctx context.Context, volumeID int64, forkName string, diskID string, req *DeleteVmDiskDiskRequest) error {
+	_, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/disks/%s/delete", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(diskID)), req)
+	return err
+}
+
+func (s *VmDisksService) LockDisk(ctx context.Context, volumeID int64, forkName string, diskID string, req *LockVmDiskDiskRequest) error {
+	_, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/disks/%s/lock", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(diskID)), req)
+	return err
+}
+
+func (s *VmDisksService) UnlockDisk(ctx context.Context, volumeID int64, forkName string, diskID string, req *UnlockVmDiskDiskRequest) error {
+	_, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/disks/%s/unlock", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(diskID)), req)
+	return err
+}
+
 func (s *VmDisksService) ListVersions(ctx context.Context, volumeID int64, forkName string, disk string, parent string, state string, after string, limit int) (*VmDiskVersionPage, error) {
 	q := url.Values{}
 	if disk != "" {

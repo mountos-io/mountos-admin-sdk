@@ -702,6 +702,18 @@ impl VmDisksService {
         self.inner.post(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/disks", volume_id, crate::http::encode_segment(fork_name)), req).await
     }
 
+    pub async fn delete_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str, req: &DeleteVmDiskDiskRequest) -> Result<(), Error> {
+        self.inner.post::<serde_json::Value, _>(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/disks/{}/delete", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(disk_id)), req).await.map(|_| ())
+    }
+
+    pub async fn lock_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str, req: &LockVmDiskDiskRequest) -> Result<(), Error> {
+        self.inner.post::<serde_json::Value, _>(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/disks/{}/lock", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(disk_id)), req).await.map(|_| ())
+    }
+
+    pub async fn unlock_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str, req: &UnlockVmDiskDiskRequest) -> Result<(), Error> {
+        self.inner.post::<serde_json::Value, _>(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/disks/{}/unlock", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(disk_id)), req).await.map(|_| ())
+    }
+
     pub async fn list_versions(&self, volume_id: i64, fork_name: &str, disk: Option<&str>, parent: Option<&str>, state: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskVersionPage, Error> {
         let mut query: Vec<(&str, String)> = Vec::new();
         if let Some(v) = disk {

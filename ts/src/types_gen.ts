@@ -1126,6 +1126,20 @@ export interface VolumeForkSearchListOptions {
 export interface CreateVmDiskDiskRequest {
   size: string
   kind: string
+  name?: string
+  opKey?: string
+}
+
+export interface DeleteVmDiskDiskRequest {
+  force?: boolean
+  opKey?: string
+}
+
+export interface LockVmDiskDiskRequest {
+  opKey?: string
+}
+
+export interface UnlockVmDiskDiskRequest {
   opKey?: string
 }
 

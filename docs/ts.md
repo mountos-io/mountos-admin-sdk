@@ -2232,6 +2232,50 @@ Request body:
 {
   size: string;
   kind: string;
+  name?: string;
+  opKey?: string;
+}
+```
+
+#### `deleteDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/delete
+
+```typescript
+client.vmDisks.deleteDisk(volumeId: number, forkName: string, diskId: string, req: DeleteVmDiskDiskRequest, signal?: AbortSignal): Promise<void>;
+```
+
+Request body:
+
+```typescript
+{
+  force?: boolean;
+  opKey?: string;
+}
+```
+
+#### `lockDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/lock
+
+```typescript
+client.vmDisks.lockDisk(volumeId: number, forkName: string, diskId: string, req: LockVmDiskDiskRequest, signal?: AbortSignal): Promise<void>;
+```
+
+Request body:
+
+```typescript
+{
+  opKey?: string;
+}
+```
+
+#### `unlockDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/unlock
+
+```typescript
+client.vmDisks.unlockDisk(volumeId: number, forkName: string, diskId: string, req: UnlockVmDiskDiskRequest, signal?: AbortSignal): Promise<void>;
+```
+
+Request body:
+
+```typescript
+{
   opKey?: string;
 }
 ```

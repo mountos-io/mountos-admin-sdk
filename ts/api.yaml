@@ -1838,7 +1838,7 @@ resources:
 
   # Disks, versions, refs and sessions of one fork of a vm_disk volume. Every
   # route answers 400 for a volume of another type. A user-role caller sees
-  # only its own volume. Detach and discard need a system admin. A write takes
+  # only its own volume. Detach, discard and disk delete need a system admin. A write takes
   # an optional opKey of 32 hex digits. A retry with the same opKey repeats the
   # first result.
   - name: VmDisks
@@ -1871,15 +1871,41 @@ resources:
         responseType: VmDisk
 
       # Makes an empty disk of size bytes. kind is root or data. size is a
-      # decimal string.
+      # decimal string. name is 1 to 64 bytes and unique in the volume. A create
+      # that names no disk gets a generated name.
       - action: createDisk
         method: POST
         path: /disks
         request:
           - "size: string!"
           - "kind: string!"
+          - "name: string?"
           - "opKey: string?"
         responseType: VmDisk
+
+      # System admin only. Removes a disk of the fork. A root or data disk is
+      # removed with its volume. A locked disk, the last disk of the fork, and a
+      # disk that an ancestor fork shows are refused. A disk used in the last 7
+      # days is refused unless force is true.
+      - action: deleteDisk
+        method: POST
+        path: /disks/:diskId/delete
+        request:
+          - "force: bool?"
+          - "opKey: string?"
+
+      # Locks a disk. A locked disk cannot be deleted, even with force.
+      - action: lockDisk
+        method: POST
+        path: /disks/:diskId/lock
+        request:
+          - "opKey: string?"
+
+      - action: unlockDisk
+        method: POST
+        path: /disks/:diskId/unlock
+        request:
+          - "opKey: string?"
 
       - action: listVersions
         method: GET

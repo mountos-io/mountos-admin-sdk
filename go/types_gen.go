@@ -1567,6 +1567,23 @@ type CreateVmDiskDiskRequest struct {
 	_     struct{} // callers must name fields
 	Size  string   `json:"size"`
 	Kind  string   `json:"kind"`
+	Name  *string  `json:"name,omitempty"`
+	OpKey *string  `json:"opKey,omitempty"`
+}
+
+type DeleteVmDiskDiskRequest struct {
+	_     struct{} // callers must name fields
+	Force *bool    `json:"force,omitempty"`
+	OpKey *string  `json:"opKey,omitempty"`
+}
+
+type LockVmDiskDiskRequest struct {
+	_     struct{} // callers must name fields
+	OpKey *string  `json:"opKey,omitempty"`
+}
+
+type UnlockVmDiskDiskRequest struct {
+	_     struct{} // callers must name fields
 	OpKey *string  `json:"opKey,omitempty"`
 }
 
