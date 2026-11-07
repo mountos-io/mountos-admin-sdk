@@ -915,6 +915,15 @@ interface VmDiskCount {
 }
 ```
 
+### `VmDiskGrown`
+
+```typescript
+interface VmDiskGrown {
+  diskId: string;
+  size: string;
+}
+```
+
 ### `VmDiskHost`
 
 ```typescript
@@ -2276,6 +2285,21 @@ Request body:
 
 ```typescript
 {
+  opKey?: string;
+}
+```
+
+#### `growDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/grow
+
+```typescript
+client.vmDisks.growDisk(volumeId: number, forkName: string, diskId: string, req: GrowVmDiskDiskRequest, signal?: AbortSignal): Promise<VmDiskGrown>;
+```
+
+Request body:
+
+```typescript
+{
+  newSize: string;
   opKey?: string;
 }
 ```

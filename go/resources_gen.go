@@ -914,6 +914,14 @@ func (s *VmDisksService) UnlockDisk(ctx context.Context, volumeID int64, forkNam
 	return err
 }
 
+func (s *VmDisksService) GrowDisk(ctx context.Context, volumeID int64, forkName string, diskID string, req *GrowVmDiskDiskRequest) (*VmDiskGrown, error) {
+	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/disks/%s/grow", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(diskID)), req)
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskGrown](data)
+}
+
 func (s *VmDisksService) ListVersions(ctx context.Context, volumeID int64, forkName string, disk string, parent string, state string, after string, limit int) (*VmDiskVersionPage, error) {
 	q := url.Values{}
 	if disk != "" {

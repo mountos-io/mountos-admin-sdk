@@ -793,6 +793,14 @@ pub struct VmDisk {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[non_exhaustive]
+pub struct VmDiskGrown {
+    #[serde(rename = "diskId")]
+    pub disk_id: String,
+    pub size: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct VmDiskVersionPage {
     pub items: Vec<VmDiskVersion>,
     pub next: String,
@@ -3545,6 +3553,31 @@ pub struct UnlockVmDiskDiskRequest {
 }
 
 impl UnlockVmDiskDiskRequest {
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct GrowVmDiskDiskRequest {
+    #[serde(rename = "newSize")]
+    pub new_size: String,
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl GrowVmDiskDiskRequest {
+    /// Builds the value from its required fields. Optional fields start unset.
+    pub fn new(new_size: impl Into<String>) -> Self {
+        Self {
+            new_size: new_size.into(),
+            op_key: None,
+        }
+    }
+
     /// Sets `op_key`.
     pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
         self.op_key = Some(value.into());

@@ -7,6 +7,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use mountos_admin_sdk::{
     Client, CloneVmDiskVersionRequest, Config, DeleteVmDiskRefRequest, EnrolVmDiskHostRequest,
+    Error, GrowVmDiskDiskRequest,
 };
 use std::io::{Read, Write};
 use std::net::TcpListener;
@@ -245,4 +246,95 @@ async fn vmdisk_get_summary_reads_the_summary_route() {
         "{}",
         seen[0].0
     );
+}
+
+#[tokio::test]
+async fn vmdisk_grow_disk_posts_new_size() {
+    let data = serde_json::json!({"diskId": BIG_ID, "size": "2097152"});
+    let (base_url, handle) = fixture_server(data, 1);
+    let c = client(base_url);
+
+    let key = "00112233445566778899aabbccddeeff";
+    let req = GrowVmDiskDiskRequest::new("2097152").with_op_key(key);
+    let res = c
+        .vm_disks
+        .grow_disk(7, "main", BIG_ID, &req)
+        .await
+        .expect("grow");
+    assert_eq!(res.disk_id, BIG_ID);
+    assert_eq!(res.size, "2097152");
+
+    let seen = handle.join().expect("server thread");
+    assert!(
+        seen[0]
+            .0
+            .starts_with(&format!("POST {BASE}/disks/{BIG_ID}/grow ")),
+        "{}",
+        seen[0].0
+    );
+    let body: serde_json::Value = serde_json::from_str(&seen[0].1).expect("grow body");
+    assert_eq!(
+        body,
+        serde_json::json!({"newSize": "2097152", "opKey": key})
+    );
+}
+
+/// Answers one request with a failure envelope and the given HTTP status.
+fn refusal_server(status: u16, message: &str) -> (String, thread::JoinHandle<()>) {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind ephemeral port");
+    let addr = listener.local_addr().expect("local addr");
+    let body = serde_json::to_vec(&serde_json::json!({"status": "failure", "message": message}))
+        .expect("serialize envelope");
+    let handle = thread::spawn(move || {
+        let (mut stream, _) = listener.accept().expect("accept");
+        let mut buf = [0u8; 8192];
+        let _ = stream.read(&mut buf).expect("read request");
+        let head = format!(
+            "HTTP/1.1 {status} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            body.len()
+        );
+        stream.write_all(head.as_bytes()).expect("write head");
+        stream.write_all(&body).expect("write body");
+        stream.flush().ok();
+    });
+    (format!("http://{}", addr), handle)
+}
+
+#[tokio::test]
+async fn vmdisk_grow_disk_refusals_flag_only_an_attached_disk() {
+    let attached = "the disk is attached to a session; detach it and try again later";
+    let cases: [(&str, u16, &str, bool); 5] = [
+        ("attached", 409, attached, true),
+        ("locked", 409, "vm_disk: disk is locked", false),
+        (
+            "too small",
+            400,
+            "vm_disk: new size is not above the size of the disk",
+            false,
+        ),
+        ("unknown disk", 404, "vm_disk: disk not found", false),
+        ("attached text, other status", 400, attached, false),
+    ];
+    for (name, status, message, is_attached) in cases {
+        let (base_url, handle) = refusal_server(status, message);
+        let c = client(base_url);
+        let err = c
+            .vm_disks
+            .grow_disk(7, "main", "1", &GrowVmDiskDiskRequest::new("1"))
+            .await
+            .expect_err(name);
+        handle.join().expect("server thread");
+        match &err {
+            Error::Api {
+                status: got,
+                message: msg,
+                ..
+            } => {
+                assert_eq!(*got, status, "{name}");
+                assert_eq!(msg, message, "{name}");
+            }
+            other => panic!("{name}: want an API error, got {other:?}"),
+        }
+        assert_eq!(err.is_disk_attached(), is_attached, "{name}");
+    }
 }

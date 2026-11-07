@@ -27,3 +27,12 @@ pub enum Error {
     #[error("mountos: invalid private key: {0}")]
     Key(String),
 }
+
+impl Error {
+    /// True when the error is the refusal of a disk operation because the disk
+    /// is attached to a session. The caller can detach the disk and try again
+    /// later.
+    pub fn is_disk_attached(&self) -> bool {
+        matches!(self, Error::Api { status: 409, message, .. } if message.contains("attached to a session"))
+    }
+}

@@ -920,6 +920,19 @@ Request:
 }
 ```
 
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/grow
+Param: `volumeId`
+Param: `forkName`
+Param: `diskId`
+Request:
+```
+{
+  "newSize": string(required),
+  "opKey"?: string
+}
+```
+Response data: `VmDiskGrown`
+
 ### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions
 Param: `volumeId`
 Param: `forkName`
@@ -1890,6 +1903,14 @@ Response data: `GCWorkerEventGoalsResponse`
 {
   "name": string,
   "count": int64
+}
+```
+
+### VmDiskGrown Type
+```
+{
+  "diskId": string,
+  "size": string
 }
 ```
 

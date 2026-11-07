@@ -928,6 +928,12 @@ types:
     - "items: VmDiskClone[]"
     - "next: string"
 
+  # The answer of a disk grow. size is the size of the disk in bytes after the
+  # grow, a decimal string.
+  VmDiskGrown:
+    - "diskId: string"
+    - "size: string"
+
   # The answer of an enrol. apiSecret shows in this answer only.
   VmDiskHostKey:
     - "hostId: string"
@@ -1906,6 +1912,19 @@ resources:
         path: /disks/:diskId/unlock
         request:
           - "opKey: string?"
+
+      # Makes a disk larger. newSize is the new size in bytes, a decimal
+      # string, and must be above the size of the disk. A disk that is attached
+      # to a session answers 409 (see isDiskAttached). Detach it and try again
+      # later. A size that is not above the current size answers 400. An
+      # unknown disk answers 404.
+      - action: growDisk
+        method: POST
+        path: /disks/:diskId/grow
+        request:
+          - "newSize: string!"
+          - "opKey: string?"
+        responseType: VmDiskGrown
 
       - action: listVersions
         method: GET

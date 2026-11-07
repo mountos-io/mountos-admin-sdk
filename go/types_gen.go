@@ -497,6 +497,12 @@ type VmDisk struct {
 	Kind        string   `json:"kind"`
 }
 
+type VmDiskGrown struct {
+	_      struct{} // callers must name fields
+	DiskID string   `json:"diskId"`
+	Size   string   `json:"size"`
+}
+
 type VmDiskVersionPage struct {
 	_     struct{}        // callers must name fields
 	Items []VmDiskVersion `json:"items"`
@@ -1585,6 +1591,12 @@ type LockVmDiskDiskRequest struct {
 type UnlockVmDiskDiskRequest struct {
 	_     struct{} // callers must name fields
 	OpKey *string  `json:"opKey,omitempty"`
+}
+
+type GrowVmDiskDiskRequest struct {
+	_       struct{} // callers must name fields
+	NewSize string   `json:"newSize"`
+	OpKey   *string  `json:"opKey,omitempty"`
 }
 
 type CloneVmDiskVersionRequest struct {

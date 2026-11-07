@@ -299,6 +299,11 @@ export interface VmDisk {
   kind: string
 }
 
+export interface VmDiskGrown {
+  diskId: string
+  size: string
+}
+
 export interface VmDiskVersionPage {
   items: VmDiskVersion[]
   next: string
@@ -1140,6 +1145,11 @@ export interface LockVmDiskDiskRequest {
 }
 
 export interface UnlockVmDiskDiskRequest {
+  opKey?: string
+}
+
+export interface GrowVmDiskDiskRequest {
+  newSize: string
   opKey?: string
 }
 

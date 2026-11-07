@@ -983,6 +983,15 @@ type VmDiskCount struct {
 }
 ```
 
+### `VmDiskGrown`
+
+```go
+type VmDiskGrown struct {
+    DiskID                   string                   `json:"diskId"`
+    Size                     string                   `json:"size"`
+}
+```
+
 ### `VmDiskHost`
 
 ```go
@@ -2468,6 +2477,21 @@ Request body:
 
 ```go
 type UnlockVmDiskDiskRequest struct {
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
+#### `GrowDisk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/grow
+
+```go
+func (s *VmDisksService) GrowDisk(ctx context.Context, volumeID int64, forkName string, diskID string, req *GrowVmDiskDiskRequest) (*VmDiskGrown, error)
+```
+
+Request body:
+
+```go
+type GrowVmDiskDiskRequest struct {
+    NewSize                  string                   `json:"newSize"`
     OpKey                    *string                  `json:"opKey,omitempty"`
 }
 ```

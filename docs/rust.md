@@ -968,6 +968,15 @@ pub struct VmDiskCount {
 }
 ```
 
+### `VmDiskGrown`
+
+```rust
+pub struct VmDiskGrown {
+    pub disk_id: String,
+    pub size: String,
+}
+```
+
 ### `VmDiskHost`
 
 ```rust
@@ -2453,6 +2462,21 @@ Request body:
 
 ```rust
 pub struct UnlockVmDiskDiskRequest {
+    pub op_key: Option<String>,
+}
+```
+
+#### `grow_disk` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/disks/:diskId/grow
+
+```rust
+pub async fn grow_disk(&self, volume_id: i64, fork_name: &str, disk_id: &str, req: &GrowVmDiskDiskRequest) -> Result<VmDiskGrown, Error>
+```
+
+Request body:
+
+```rust
+pub struct GrowVmDiskDiskRequest {
+    pub new_size: String,
     pub op_key: Option<String>,
 }
 ```

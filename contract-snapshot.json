@@ -2337,6 +2337,20 @@
         }
       }
     },
+    "VmDiskGrown": {
+      "fields": {
+        "diskId": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "size": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
     "VmDiskHost": {
       "fields": {
         "apiKey": {

@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { createServerClient } from '../dist/index.js'
+import { createServerClient, isDiskAttached, MountOSError } from '../dist/index.js'
 
 const base = '/api/v1/volumes/7/forks/main/vmdisk'
 // Above the exact integer range of a JSON number.
@@ -117,4 +117,56 @@ test('vmdisk getSummary reads the summary route and keeps 64-bit byte counts as 
     assert.equal(s.sessions[0].mode, 'streamed')
     assert.equal(s.packs[0].count, 4)
   })
+})
+
+test('vmdisk growDisk posts newSize and keeps the size as a string', async () => {
+  await withServer({ diskId: bigId, size: '2097152' }, async (client, seen) => {
+    const key = '00112233445566778899aabbccddeeff'
+    const res = await client.vmDisks.growDisk(7, 'main', bigId, { newSize: '2097152', opKey: key })
+    assert.equal(res.diskId, bigId)
+    assert.equal(res.size, '2097152')
+    assert.equal(seen[0].method, 'POST')
+    assert.equal(seen[0].url.pathname, `${base}/disks/${bigId}/grow`)
+    assert.deepEqual(seen[0].body, { newSize: '2097152', opKey: key })
+  })
+})
+
+async function growRefusal(status: number, message: string): Promise<unknown> {
+  const server = http.createServer((_req, res) => {
+    res.statusCode = status
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify({ status: 'failure', message }))
+  })
+  await new Promise<void>(resolve => server.listen(0, resolve))
+  const { port } = server.address() as AddressInfo
+  const privateKey = Buffer.from(new Uint8Array(32).fill(7)).toString('base64')
+  const client = createServerClient({ baseUrl: `http://127.0.0.1:${port}`, privateKey })
+  try {
+    await client.vmDisks.growDisk(7, 'main', '1', { newSize: '1' })
+    assert.fail('growDisk must refuse')
+  } catch (err) {
+    return err
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()))
+  }
+}
+
+test('vmdisk growDisk refusals: only a 409 attached answer is isDiskAttached', async () => {
+  const attached = 'the disk is attached to a session; detach it and try again later'
+  const cases: Array<[string, number, string, boolean]> = [
+    ['attached', 409, attached, true],
+    ['locked', 409, 'vm_disk: disk is locked', false],
+    ['too small', 400, 'vm_disk: new size is not above the size of the disk', false],
+    ['unknown disk', 404, 'vm_disk: disk not found', false],
+    ['attached text, other status', 400, attached, false],
+  ]
+  for (const [name, status, message, isAttached] of cases) {
+    const err = await growRefusal(status, message)
+    assert.ok(err instanceof MountOSError, name)
+    assert.equal(err.status, status, name)
+    assert.equal(err.message, message, name)
+    assert.equal(isDiskAttached(err), isAttached, name)
+  }
+  assert.equal(isDiskAttached(new Error('attached to a session')), false)
+  assert.equal(isDiskAttached(undefined), false)
 })

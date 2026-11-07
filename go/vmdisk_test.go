@@ -7,6 +7,7 @@ package sdk_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -200,5 +201,64 @@ func TestVmDiskCreateDiskPostsSizeAndKind(t *testing.T) {
 	}
 	if got[0].body["size"] != "1048576" || got[0].body["kind"] != "data" {
 		t.Errorf("body = %v, want size as string and kind data", got[0].body)
+	}
+}
+
+func TestVmDiskGrowDiskPostsNewSize(t *testing.T) {
+	var got []vmdiskRequest
+	c := vmdiskServer(t, `{"diskId":"`+bigID+`","size":"2097152"}`, &got)
+
+	key := "00112233445566778899aabbccddeeff"
+	res, err := c.VmDisks.GrowDisk(context.Background(), 7, "main", bigID, &sdk.GrowVmDiskDiskRequest{NewSize: "2097152", OpKey: &key})
+	if err != nil {
+		t.Fatalf("GrowDisk: %v", err)
+	}
+	if res.DiskID != bigID || res.Size != "2097152" {
+		t.Fatalf("answer = %+v, want disk %s and size 2097152", res, bigID)
+	}
+	if got[0].method != http.MethodPost || got[0].path != vmdiskBase+"/disks/"+bigID+"/grow" {
+		t.Errorf("request = %s %s", got[0].method, got[0].path)
+	}
+	if len(got[0].body) != 2 || got[0].body["newSize"] != "2097152" || got[0].body["opKey"] != key {
+		t.Errorf("body = %v, want newSize as string and opKey", got[0].body)
+	}
+}
+
+func TestVmDiskGrowDiskRefusals(t *testing.T) {
+	const attached = "the disk is attached to a session; detach it and try again later"
+	tests := []struct {
+		name     string
+		message  string
+		status   int
+		attached bool
+	}{
+		{"attached", attached, http.StatusConflict, true},
+		{"locked is a conflict but not attached", "vm_disk: disk is locked", http.StatusConflict, false},
+		{"too small", "vm_disk: new size is not above the size of the disk", http.StatusBadRequest, false},
+		{"unknown disk", "vm_disk: disk not found", http.StatusNotFound, false},
+		{"attached text with another status", attached, http.StatusBadRequest, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(tc.status)
+				_ = json.NewEncoder(w).Encode(map[string]any{"status": "failure", "message": tc.message})
+			}))
+			t.Cleanup(srv.Close)
+			c := newTestClient(t, srv.URL)
+
+			_, err := c.VmDisks.GrowDisk(context.Background(), 7, "main", "1", &sdk.GrowVmDiskDiskRequest{NewSize: "1"})
+			var apiErr *sdk.Error
+			if !errors.As(err, &apiErr) || apiErr.Status != tc.status || apiErr.Message != tc.message {
+				t.Fatalf("err = %v, want API error %d %q", err, tc.status, tc.message)
+			}
+			if got := sdk.IsDiskAttached(err); got != tc.attached {
+				t.Errorf("IsDiskAttached = %v, want %v", got, tc.attached)
+			}
+		})
+	}
+	if sdk.IsDiskAttached(nil) || sdk.IsDiskAttached(errors.New("attached to a session")) {
+		t.Error("IsDiskAttached accepted a nil or a plain error")
 	}
 }
