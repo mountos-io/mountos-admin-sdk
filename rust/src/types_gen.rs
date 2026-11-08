@@ -2378,6 +2378,8 @@ pub struct EditStorageRequest {
     pub secret_key: Option<String>,
     #[serde(rename = "directAccess", skip_serializing_if = "Option::is_none")]
     pub direct_access: Option<bool>,
+    #[serde(rename = "blockSize", skip_serializing_if = "Option::is_none")]
+    pub block_size: Option<i32>,
 }
 
 impl EditStorageRequest {
@@ -2390,6 +2392,7 @@ impl EditStorageRequest {
             access_key: None,
             secret_key: None,
             direct_access: None,
+            block_size: None,
         }
     }
 
@@ -2420,6 +2423,12 @@ impl EditStorageRequest {
     /// Sets `direct_access`.
     pub fn with_direct_access(mut self, value: bool) -> Self {
         self.direct_access = Some(value);
+        self
+    }
+
+    /// Sets `block_size`.
+    pub fn with_block_size(mut self, value: i32) -> Self {
+        self.block_size = Some(value);
         self
     }
 }

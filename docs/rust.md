@@ -1674,6 +1674,7 @@ pub struct EditStorageRequest {
     pub access_key: Option<String>,
     pub secret_key: Option<String>,
     pub direct_access: Option<bool>,
+    pub block_size: Option<i32>,
 }
 ```
 

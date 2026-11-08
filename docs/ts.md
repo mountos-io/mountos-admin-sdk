@@ -1604,6 +1604,7 @@ Request body:
   accessKey?: string;
   secretKey?: string;
   directAccess?: boolean;
+  blockSize?: number;
 }
 ```
 

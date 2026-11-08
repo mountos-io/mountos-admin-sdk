@@ -1689,6 +1689,7 @@ type EditStorageRequest struct {
     AccessKey                *string                  `json:"accessKey,omitempty"`
     SecretKey                *string                  `json:"secretKey,omitempty"`
     DirectAccess             *bool                    `json:"directAccess,omitempty"`
+    BlockSize                *int32                   `json:"blockSize,omitempty"`
 }
 ```
 

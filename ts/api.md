@@ -372,7 +372,8 @@ Request:
   "endpoint"?: string,
   "accessKey"?: string,
   "secretKey"?: string,
-  "directAccess"?: bool
+  "directAccess"?: bool,
+  "blockSize"?: int32
 }
 ```
 Response data: `{ "id": int64 }`

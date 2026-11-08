@@ -949,6 +949,7 @@ export interface EditStorageRequest {
   accessKey?: string
   secretKey?: string
   directAccess?: boolean
+  blockSize?: number
 }
 
 export interface TestStorageNewBucketRequest {
