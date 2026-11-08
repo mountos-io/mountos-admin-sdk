@@ -888,6 +888,7 @@ pub struct Storage {
     pub physical_fingerprint: Option<String>,
     pub block_region: Option<String>,
     pub block_size: Option<i32>,
+    pub vmdisk_dedup: bool,
     pub direct_access: Option<bool>,
     pub is_active: bool,
     pub created_at: String,
@@ -1619,6 +1620,7 @@ pub struct CreateStorageRequest {
     pub base: Option<String>,
     pub block_region: Option<String>,
     pub block_size: Option<i32>,
+    pub vmdisk_dedup: Option<bool>,
     pub access_key: Option<String>,
     pub secret_key: Option<String>,
 }
@@ -1675,6 +1677,7 @@ pub struct EditStorageRequest {
     pub secret_key: Option<String>,
     pub direct_access: Option<bool>,
     pub block_size: Option<i32>,
+    pub vmdisk_dedup: Option<bool>,
 }
 ```
 

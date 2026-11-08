@@ -344,6 +344,7 @@ Request:
   "base"?: string,
   "blockRegion"?: string,
   "blockSize"?: int32,
+  "vmdiskDedup"?: bool,
   "accessKey"?: string,
   "secretKey"?: string
 }
@@ -373,7 +374,8 @@ Request:
   "accessKey"?: string,
   "secretKey"?: string,
   "directAccess"?: bool,
-  "blockSize"?: int32
+  "blockSize"?: int32,
+  "vmdiskDedup"?: bool
 }
 ```
 Response data: `{ "id": int64 }`
@@ -530,6 +532,7 @@ Response data: `{ "scanned": int32, "updated": int32, "failures": BackfillFailur
   "physicalFingerprint"?: string,
   "blockRegion"?: string,
   "blockSize"?: int32,
+  "vmdiskDedup": bool,
   "directAccess"?: bool,
   "isActive": bool,
   "createdAt": RFC3339,

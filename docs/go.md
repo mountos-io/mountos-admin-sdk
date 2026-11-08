@@ -903,6 +903,7 @@ type Storage struct {
     PhysicalFingerprint      *string                  `json:"physicalFingerprint,omitempty"`
     BlockRegion              *string                  `json:"blockRegion,omitempty"`
     BlockSize                *int32                   `json:"blockSize,omitempty"`
+    VmdiskDedup              bool                     `json:"vmdiskDedup"`
     DirectAccess             *bool                    `json:"directAccess,omitempty"`
     IsActive                 bool                     `json:"isActive"`
     CreatedAt                string                   `json:"createdAt"`
@@ -1634,6 +1635,7 @@ type CreateStorageRequest struct {
     Base                     *string                  `json:"base,omitempty"`
     BlockRegion              *string                  `json:"blockRegion,omitempty"`
     BlockSize                *int32                   `json:"blockSize,omitempty"`
+    VmdiskDedup              *bool                    `json:"vmdiskDedup,omitempty"`
     AccessKey                *string                  `json:"accessKey,omitempty"`
     SecretKey                *string                  `json:"secretKey,omitempty"`
 }
@@ -1690,6 +1692,7 @@ type EditStorageRequest struct {
     SecretKey                *string                  `json:"secretKey,omitempty"`
     DirectAccess             *bool                    `json:"directAccess,omitempty"`
     BlockSize                *int32                   `json:"blockSize,omitempty"`
+    VmdiskDedup              *bool                    `json:"vmdiskDedup,omitempty"`
 }
 ```
 

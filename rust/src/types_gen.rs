@@ -502,6 +502,8 @@ pub struct Storage {
     pub block_region: Option<String>,
     #[serde(rename = "blockSize", skip_serializing_if = "Option::is_none")]
     pub block_size: Option<i32>,
+    #[serde(rename = "vmdiskDedup")]
+    pub vmdisk_dedup: bool,
     #[serde(rename = "directAccess", skip_serializing_if = "Option::is_none")]
     pub direct_access: Option<bool>,
     #[serde(rename = "isActive")]
@@ -2288,6 +2290,8 @@ pub struct CreateStorageRequest {
     pub block_region: Option<String>,
     #[serde(rename = "blockSize", skip_serializing_if = "Option::is_none")]
     pub block_size: Option<i32>,
+    #[serde(rename = "vmdiskDedup", skip_serializing_if = "Option::is_none")]
+    pub vmdisk_dedup: Option<bool>,
     #[serde(rename = "accessKey", skip_serializing_if = "Option::is_none")]
     pub access_key: Option<String>,
     #[serde(rename = "secretKey", skip_serializing_if = "Option::is_none")]
@@ -2310,6 +2314,7 @@ impl CreateStorageRequest {
             base: None,
             block_region: None,
             block_size: None,
+            vmdisk_dedup: None,
             access_key: None,
             secret_key: None,
         }
@@ -2351,6 +2356,12 @@ impl CreateStorageRequest {
         self
     }
 
+    /// Sets `vmdisk_dedup`.
+    pub fn with_vmdisk_dedup(mut self, value: bool) -> Self {
+        self.vmdisk_dedup = Some(value);
+        self
+    }
+
     /// Sets `access_key`.
     pub fn with_access_key(mut self, value: impl Into<String>) -> Self {
         self.access_key = Some(value.into());
@@ -2380,6 +2391,8 @@ pub struct EditStorageRequest {
     pub direct_access: Option<bool>,
     #[serde(rename = "blockSize", skip_serializing_if = "Option::is_none")]
     pub block_size: Option<i32>,
+    #[serde(rename = "vmdiskDedup", skip_serializing_if = "Option::is_none")]
+    pub vmdisk_dedup: Option<bool>,
 }
 
 impl EditStorageRequest {
@@ -2393,6 +2406,7 @@ impl EditStorageRequest {
             secret_key: None,
             direct_access: None,
             block_size: None,
+            vmdisk_dedup: None,
         }
     }
 
@@ -2429,6 +2443,12 @@ impl EditStorageRequest {
     /// Sets `block_size`.
     pub fn with_block_size(mut self, value: i32) -> Self {
         self.block_size = Some(value);
+        self
+    }
+
+    /// Sets `vmdisk_dedup`.
+    pub fn with_vmdisk_dedup(mut self, value: bool) -> Self {
+        self.vmdisk_dedup = Some(value);
         self
     }
 }

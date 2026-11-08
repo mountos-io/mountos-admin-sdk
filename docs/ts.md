@@ -835,6 +835,7 @@ interface Storage {
   physicalFingerprint?: string;
   blockRegion?: string;
   blockSize?: number;
+  vmdiskDedup: boolean;
   directAccess?: boolean;
   isActive: boolean;
   createdAt: string;
@@ -1549,6 +1550,7 @@ Request body:
   base?: string;
   blockRegion?: string;
   blockSize?: number;
+  vmdiskDedup?: boolean;
   accessKey?: string;
   secretKey?: string;
 }
@@ -1605,6 +1607,7 @@ Request body:
   secretKey?: string;
   directAccess?: boolean;
   blockSize?: number;
+  vmdiskDedup?: boolean;
 }
 ```
 

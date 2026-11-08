@@ -2186,6 +2186,11 @@
           "type": "string",
           "required": false,
           "optional": false
+        },
+        "vmdiskDedup": {
+          "type": "bool",
+          "required": false,
+          "optional": false
         }
       }
     },
