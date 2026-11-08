@@ -55,5 +55,8 @@
   "license": "Apache-2.0",
   "publishConfig": {
     "access": "public"
+  },
+  "overrides": {
+    "minimatch": "11.0.1"
   }
 }
