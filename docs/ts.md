@@ -836,6 +836,7 @@ interface Storage {
   blockRegion?: string;
   blockSize?: number;
   vmdiskDedup: boolean;
+  vmdiskTuning: VMDiskTuning;
   directAccess?: boolean;
   isActive: boolean;
   createdAt: string;
@@ -873,6 +874,28 @@ interface UserLite {
   id: number;
   username: string;
   name: string;
+}
+```
+
+### `VMDiskTuning`
+
+```typescript
+interface VMDiskTuning {
+  ioTimeoutS: number;
+  probeWidth: number;
+  readAheadBlocks: number;
+  readAheadMib: number;
+}
+```
+
+### `VMDiskTuningInput`
+
+```typescript
+interface VMDiskTuningInput {
+  ioTimeoutS?: number;
+  probeWidth?: number;
+  readAheadBlocks?: number;
+  readAheadMib?: number;
 }
 ```
 
@@ -1551,6 +1574,7 @@ Request body:
   blockRegion?: string;
   blockSize?: number;
   vmdiskDedup?: boolean;
+  vmdiskTuning?: VMDiskTuningInput;
   accessKey?: string;
   secretKey?: string;
 }
@@ -1608,6 +1632,7 @@ Request body:
   directAccess?: boolean;
   blockSize?: number;
   vmdiskDedup?: boolean;
+  vmdiskTuning?: VMDiskTuningInput;
 }
 ```
 

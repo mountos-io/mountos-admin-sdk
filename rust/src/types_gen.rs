@@ -504,6 +504,8 @@ pub struct Storage {
     pub block_size: Option<i32>,
     #[serde(rename = "vmdiskDedup")]
     pub vmdisk_dedup: bool,
+    #[serde(rename = "vmdiskTuning")]
+    pub vmdisk_tuning: VMDiskTuning,
     #[serde(rename = "directAccess", skip_serializing_if = "Option::is_none")]
     pub direct_access: Option<bool>,
     #[serde(rename = "isActive")]
@@ -1635,6 +1637,58 @@ pub struct UserLite {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[non_exhaustive]
+pub struct VMDiskTuning {
+    #[serde(rename = "ioTimeoutS")]
+    pub io_timeout_s: i64,
+    #[serde(rename = "probeWidth")]
+    pub probe_width: i64,
+    #[serde(rename = "readAheadBlocks")]
+    pub read_ahead_blocks: i64,
+    #[serde(rename = "readAheadMib")]
+    pub read_ahead_mib: i64,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VMDiskTuningInput {
+    #[serde(rename = "ioTimeoutS", skip_serializing_if = "Option::is_none")]
+    pub io_timeout_s: Option<i64>,
+    #[serde(rename = "probeWidth", skip_serializing_if = "Option::is_none")]
+    pub probe_width: Option<i64>,
+    #[serde(rename = "readAheadBlocks", skip_serializing_if = "Option::is_none")]
+    pub read_ahead_blocks: Option<i64>,
+    #[serde(rename = "readAheadMib", skip_serializing_if = "Option::is_none")]
+    pub read_ahead_mib: Option<i64>,
+}
+
+impl VMDiskTuningInput {
+    /// Sets `io_timeout_s`.
+    pub fn with_io_timeout_s(mut self, value: i64) -> Self {
+        self.io_timeout_s = Some(value);
+        self
+    }
+
+    /// Sets `probe_width`.
+    pub fn with_probe_width(mut self, value: i64) -> Self {
+        self.probe_width = Some(value);
+        self
+    }
+
+    /// Sets `read_ahead_blocks`.
+    pub fn with_read_ahead_blocks(mut self, value: i64) -> Self {
+        self.read_ahead_blocks = Some(value);
+        self
+    }
+
+    /// Sets `read_ahead_mib`.
+    pub fn with_read_ahead_mib(mut self, value: i64) -> Self {
+        self.read_ahead_mib = Some(value);
+        self
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct VmDiskClone {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub disk: Option<VmDisk>,
@@ -2292,6 +2346,8 @@ pub struct CreateStorageRequest {
     pub block_size: Option<i32>,
     #[serde(rename = "vmdiskDedup", skip_serializing_if = "Option::is_none")]
     pub vmdisk_dedup: Option<bool>,
+    #[serde(rename = "vmdiskTuning", skip_serializing_if = "Option::is_none")]
+    pub vmdisk_tuning: Option<VMDiskTuningInput>,
     #[serde(rename = "accessKey", skip_serializing_if = "Option::is_none")]
     pub access_key: Option<String>,
     #[serde(rename = "secretKey", skip_serializing_if = "Option::is_none")]
@@ -2315,6 +2371,7 @@ impl CreateStorageRequest {
             block_region: None,
             block_size: None,
             vmdisk_dedup: None,
+            vmdisk_tuning: None,
             access_key: None,
             secret_key: None,
         }
@@ -2362,6 +2419,12 @@ impl CreateStorageRequest {
         self
     }
 
+    /// Sets `vmdisk_tuning`.
+    pub fn with_vmdisk_tuning(mut self, value: VMDiskTuningInput) -> Self {
+        self.vmdisk_tuning = Some(value);
+        self
+    }
+
     /// Sets `access_key`.
     pub fn with_access_key(mut self, value: impl Into<String>) -> Self {
         self.access_key = Some(value.into());
@@ -2393,6 +2456,8 @@ pub struct EditStorageRequest {
     pub block_size: Option<i32>,
     #[serde(rename = "vmdiskDedup", skip_serializing_if = "Option::is_none")]
     pub vmdisk_dedup: Option<bool>,
+    #[serde(rename = "vmdiskTuning", skip_serializing_if = "Option::is_none")]
+    pub vmdisk_tuning: Option<VMDiskTuningInput>,
 }
 
 impl EditStorageRequest {
@@ -2407,6 +2472,7 @@ impl EditStorageRequest {
             direct_access: None,
             block_size: None,
             vmdisk_dedup: None,
+            vmdisk_tuning: None,
         }
     }
 
@@ -2449,6 +2515,12 @@ impl EditStorageRequest {
     /// Sets `vmdisk_dedup`.
     pub fn with_vmdisk_dedup(mut self, value: bool) -> Self {
         self.vmdisk_dedup = Some(value);
+        self
+    }
+
+    /// Sets `vmdisk_tuning`.
+    pub fn with_vmdisk_tuning(mut self, value: VMDiskTuningInput) -> Self {
+        self.vmdisk_tuning = Some(value);
         self
     }
 }

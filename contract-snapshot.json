@@ -2191,6 +2191,11 @@
           "type": "bool",
           "required": false,
           "optional": false
+        },
+        "vmdiskTuning": {
+          "type": "VMDiskTuning",
+          "required": false,
+          "optional": false
         }
       }
     },
@@ -2263,6 +2268,54 @@
           "type": "string",
           "required": false,
           "optional": false
+        }
+      }
+    },
+    "VMDiskTuning": {
+      "fields": {
+        "ioTimeoutS": {
+          "type": "int",
+          "required": false,
+          "optional": false
+        },
+        "probeWidth": {
+          "type": "int",
+          "required": false,
+          "optional": false
+        },
+        "readAheadBlocks": {
+          "type": "int",
+          "required": false,
+          "optional": false
+        },
+        "readAheadMib": {
+          "type": "int",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VMDiskTuningInput": {
+      "fields": {
+        "ioTimeoutS": {
+          "type": "int",
+          "required": false,
+          "optional": true
+        },
+        "probeWidth": {
+          "type": "int",
+          "required": false,
+          "optional": true
+        },
+        "readAheadBlocks": {
+          "type": "int",
+          "required": false,
+          "optional": true
+        },
+        "readAheadMib": {
+          "type": "int",
+          "required": false,
+          "optional": true
         }
       }
     },

@@ -283,27 +283,28 @@ type MetadataCluster struct {
 }
 
 type Storage struct {
-	_                   struct{} // callers must name fields
-	ID                  int64    `json:"id"`
-	UUID                string   `json:"uuid"`
-	Account             Ref      `json:"account"`
-	RegionInfo          Ref      `json:"regionInfo"`
-	Name                string   `json:"name"`
-	Description         *string  `json:"description,omitempty"`
-	StorageType         string   `json:"storageType"`
-	ProviderType        string   `json:"providerType"`
-	Endpoint            string   `json:"endpoint"`
-	Region              *string  `json:"region,omitempty"`
-	Bucket              *string  `json:"bucket,omitempty"`
-	Base                *string  `json:"base,omitempty"`
-	PhysicalFingerprint *string  `json:"physicalFingerprint,omitempty"`
-	BlockRegion         *string  `json:"blockRegion,omitempty"`
-	BlockSize           *int32   `json:"blockSize,omitempty"`
-	VmdiskDedup         bool     `json:"vmdiskDedup"`
-	DirectAccess        *bool    `json:"directAccess,omitempty"`
-	IsActive            bool     `json:"isActive"`
-	CreatedAt           string   `json:"createdAt"`
-	UpdatedAt           string   `json:"updatedAt"`
+	_                   struct{}     // callers must name fields
+	ID                  int64        `json:"id"`
+	UUID                string       `json:"uuid"`
+	Account             Ref          `json:"account"`
+	RegionInfo          Ref          `json:"regionInfo"`
+	Name                string       `json:"name"`
+	Description         *string      `json:"description,omitempty"`
+	StorageType         string       `json:"storageType"`
+	ProviderType        string       `json:"providerType"`
+	Endpoint            string       `json:"endpoint"`
+	Region              *string      `json:"region,omitempty"`
+	Bucket              *string      `json:"bucket,omitempty"`
+	Base                *string      `json:"base,omitempty"`
+	PhysicalFingerprint *string      `json:"physicalFingerprint,omitempty"`
+	BlockRegion         *string      `json:"blockRegion,omitempty"`
+	BlockSize           *int32       `json:"blockSize,omitempty"`
+	VmdiskDedup         bool         `json:"vmdiskDedup"`
+	VmdiskTuning        VMDiskTuning `json:"vmdiskTuning"`
+	DirectAccess        *bool        `json:"directAccess,omitempty"`
+	IsActive            bool         `json:"isActive"`
+	CreatedAt           string       `json:"createdAt"`
+	UpdatedAt           string       `json:"updatedAt"`
 }
 
 type BlockVolume struct {
@@ -1020,6 +1021,22 @@ type UserLite struct {
 	Name     string   `json:"name"`
 }
 
+type VMDiskTuning struct {
+	_               struct{} // callers must name fields
+	IoTimeoutS      int      `json:"ioTimeoutS"`
+	ProbeWidth      int      `json:"probeWidth"`
+	ReadAheadBlocks int      `json:"readAheadBlocks"`
+	ReadAheadMib    int      `json:"readAheadMib"`
+}
+
+type VMDiskTuningInput struct {
+	_               struct{} // callers must name fields
+	IoTimeoutS      *int     `json:"ioTimeoutS,omitempty"`
+	ProbeWidth      *int     `json:"probeWidth,omitempty"`
+	ReadAheadBlocks *int     `json:"readAheadBlocks,omitempty"`
+	ReadAheadMib    *int     `json:"readAheadMib,omitempty"`
+}
+
 type VmDiskClone struct {
 	_       struct{}      // callers must name fields
 	Disk    VmDisk        `json:"disk,omitempty"`
@@ -1222,34 +1239,36 @@ type MetadataClusterListOptions struct {
 // Storages
 
 type CreateStorageRequest struct {
-	_            struct{} // callers must name fields
-	AccountID    int64    `json:"accountId"`
-	RegionID     int64    `json:"regionId"`
-	Name         string   `json:"name"`
-	Description  *string  `json:"description,omitempty"`
-	StorageType  string   `json:"storageType"`
-	ProviderType string   `json:"providerType"`
-	Endpoint     string   `json:"endpoint"`
-	Region       *string  `json:"region,omitempty"`
-	Bucket       *string  `json:"bucket,omitempty"`
-	Base         *string  `json:"base,omitempty"`
-	BlockRegion  *string  `json:"blockRegion,omitempty"`
-	BlockSize    *int32   `json:"blockSize,omitempty"`
-	VmdiskDedup  *bool    `json:"vmdiskDedup,omitempty"`
-	AccessKey    *string  `json:"accessKey,omitempty"`
-	SecretKey    *string  `json:"secretKey,omitempty"`
+	_            struct{}          // callers must name fields
+	AccountID    int64             `json:"accountId"`
+	RegionID     int64             `json:"regionId"`
+	Name         string            `json:"name"`
+	Description  *string           `json:"description,omitempty"`
+	StorageType  string            `json:"storageType"`
+	ProviderType string            `json:"providerType"`
+	Endpoint     string            `json:"endpoint"`
+	Region       *string           `json:"region,omitempty"`
+	Bucket       *string           `json:"bucket,omitempty"`
+	Base         *string           `json:"base,omitempty"`
+	BlockRegion  *string           `json:"blockRegion,omitempty"`
+	BlockSize    *int32            `json:"blockSize,omitempty"`
+	VmdiskDedup  *bool             `json:"vmdiskDedup,omitempty"`
+	VmdiskTuning VMDiskTuningInput `json:"vmdiskTuning,omitempty"`
+	AccessKey    *string           `json:"accessKey,omitempty"`
+	SecretKey    *string           `json:"secretKey,omitempty"`
 }
 
 type EditStorageRequest struct {
-	_            struct{} // callers must name fields
-	Name         string   `json:"name"`
-	Description  *string  `json:"description,omitempty"`
-	Endpoint     *string  `json:"endpoint,omitempty"`
-	AccessKey    *string  `json:"accessKey,omitempty"`
-	SecretKey    *string  `json:"secretKey,omitempty"`
-	DirectAccess *bool    `json:"directAccess,omitempty"`
-	BlockSize    *int32   `json:"blockSize,omitempty"`
-	VmdiskDedup  *bool    `json:"vmdiskDedup,omitempty"`
+	_            struct{}          // callers must name fields
+	Name         string            `json:"name"`
+	Description  *string           `json:"description,omitempty"`
+	Endpoint     *string           `json:"endpoint,omitempty"`
+	AccessKey    *string           `json:"accessKey,omitempty"`
+	SecretKey    *string           `json:"secretKey,omitempty"`
+	DirectAccess *bool             `json:"directAccess,omitempty"`
+	BlockSize    *int32            `json:"blockSize,omitempty"`
+	VmdiskDedup  *bool             `json:"vmdiskDedup,omitempty"`
+	VmdiskTuning VMDiskTuningInput `json:"vmdiskTuning,omitempty"`
 }
 
 type TestStorageNewBucketRequest struct {

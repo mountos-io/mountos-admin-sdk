@@ -889,6 +889,7 @@ pub struct Storage {
     pub block_region: Option<String>,
     pub block_size: Option<i32>,
     pub vmdisk_dedup: bool,
+    pub vmdisk_tuning: VMDiskTuning,
     pub direct_access: Option<bool>,
     pub is_active: bool,
     pub created_at: String,
@@ -926,6 +927,28 @@ pub struct UserLite {
     pub id: i64,
     pub username: String,
     pub name: String,
+}
+```
+
+### `VMDiskTuning`
+
+```rust
+pub struct VMDiskTuning {
+    pub io_timeout_s: i64,
+    pub probe_width: i64,
+    pub read_ahead_blocks: i64,
+    pub read_ahead_mib: i64,
+}
+```
+
+### `VMDiskTuningInput`
+
+```rust
+pub struct VMDiskTuningInput {
+    pub io_timeout_s: Option<i64>,
+    pub probe_width: Option<i64>,
+    pub read_ahead_blocks: Option<i64>,
+    pub read_ahead_mib: Option<i64>,
 }
 ```
 
@@ -1621,6 +1644,7 @@ pub struct CreateStorageRequest {
     pub block_region: Option<String>,
     pub block_size: Option<i32>,
     pub vmdisk_dedup: Option<bool>,
+    pub vmdisk_tuning: Option<VMDiskTuningInput>,
     pub access_key: Option<String>,
     pub secret_key: Option<String>,
 }
@@ -1678,6 +1702,7 @@ pub struct EditStorageRequest {
     pub direct_access: Option<bool>,
     pub block_size: Option<i32>,
     pub vmdisk_dedup: Option<bool>,
+    pub vmdisk_tuning: Option<VMDiskTuningInput>,
 }
 ```
 

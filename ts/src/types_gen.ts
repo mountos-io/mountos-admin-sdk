@@ -117,6 +117,7 @@ export interface Storage {
   blockRegion?: string
   blockSize?: number
   vmdiskDedup: boolean
+  vmdiskTuning: VMDiskTuning
   directAccess?: boolean
   isActive: boolean
   createdAt: string
@@ -771,6 +772,20 @@ export interface UserLite {
   name: string
 }
 
+export interface VMDiskTuning {
+  ioTimeoutS: number
+  probeWidth: number
+  readAheadBlocks: number
+  readAheadMib: number
+}
+
+export interface VMDiskTuningInput {
+  ioTimeoutS?: number
+  probeWidth?: number
+  readAheadBlocks?: number
+  readAheadMib?: number
+}
+
 export interface VmDiskClone {
   disk?: VmDisk
   session?: VmDiskSession
@@ -940,6 +955,7 @@ export interface CreateStorageRequest {
   blockRegion?: string
   blockSize?: number
   vmdiskDedup?: boolean
+  vmdiskTuning?: VMDiskTuningInput
   accessKey?: string
   secretKey?: string
 }
@@ -953,6 +969,7 @@ export interface EditStorageRequest {
   directAccess?: boolean
   blockSize?: number
   vmdiskDedup?: boolean
+  vmdiskTuning?: VMDiskTuningInput
 }
 
 export interface TestStorageNewBucketRequest {

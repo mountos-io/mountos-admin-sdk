@@ -904,6 +904,7 @@ type Storage struct {
     BlockRegion              *string                  `json:"blockRegion,omitempty"`
     BlockSize                *int32                   `json:"blockSize,omitempty"`
     VmdiskDedup              bool                     `json:"vmdiskDedup"`
+    VmdiskTuning             VMDiskTuning             `json:"vmdiskTuning"`
     DirectAccess             *bool                    `json:"directAccess,omitempty"`
     IsActive                 bool                     `json:"isActive"`
     CreatedAt                string                   `json:"createdAt"`
@@ -941,6 +942,28 @@ type UserLite struct {
     ID                       int64                    `json:"id"`
     Username                 string                   `json:"username"`
     Name                     string                   `json:"name"`
+}
+```
+
+### `VMDiskTuning`
+
+```go
+type VMDiskTuning struct {
+    IoTimeoutS               int                      `json:"ioTimeoutS"`
+    ProbeWidth               int                      `json:"probeWidth"`
+    ReadAheadBlocks          int                      `json:"readAheadBlocks"`
+    ReadAheadMib             int                      `json:"readAheadMib"`
+}
+```
+
+### `VMDiskTuningInput`
+
+```go
+type VMDiskTuningInput struct {
+    IoTimeoutS               *int                     `json:"ioTimeoutS,omitempty"`
+    ProbeWidth               *int                     `json:"probeWidth,omitempty"`
+    ReadAheadBlocks          *int                     `json:"readAheadBlocks,omitempty"`
+    ReadAheadMib             *int                     `json:"readAheadMib,omitempty"`
 }
 ```
 
@@ -1636,6 +1659,7 @@ type CreateStorageRequest struct {
     BlockRegion              *string                  `json:"blockRegion,omitempty"`
     BlockSize                *int32                   `json:"blockSize,omitempty"`
     VmdiskDedup              *bool                    `json:"vmdiskDedup,omitempty"`
+    VmdiskTuning             VMDiskTuningInput        `json:"vmdiskTuning,omitempty"`
     AccessKey                *string                  `json:"accessKey,omitempty"`
     SecretKey                *string                  `json:"secretKey,omitempty"`
 }
@@ -1693,6 +1717,7 @@ type EditStorageRequest struct {
     DirectAccess             *bool                    `json:"directAccess,omitempty"`
     BlockSize                *int32                   `json:"blockSize,omitempty"`
     VmdiskDedup              *bool                    `json:"vmdiskDedup,omitempty"`
+    VmdiskTuning             VMDiskTuningInput        `json:"vmdiskTuning,omitempty"`
 }
 ```
 

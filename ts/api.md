@@ -345,6 +345,7 @@ Request:
   "blockRegion"?: string,
   "blockSize"?: int32,
   "vmdiskDedup"?: bool,
+  "vmdiskTuning"?: VMDiskTuningInput,
   "accessKey"?: string,
   "secretKey"?: string
 }
@@ -375,7 +376,8 @@ Request:
   "secretKey"?: string,
   "directAccess"?: bool,
   "blockSize"?: int32,
-  "vmdiskDedup"?: bool
+  "vmdiskDedup"?: bool,
+  "vmdiskTuning"?: VMDiskTuningInput
 }
 ```
 Response data: `{ "id": int64 }`
@@ -533,6 +535,7 @@ Response data: `{ "scanned": int32, "updated": int32, "failures": BackfillFailur
   "blockRegion"?: string,
   "blockSize"?: int32,
   "vmdiskDedup": bool,
+  "vmdiskTuning": VMDiskTuning,
   "directAccess"?: bool,
   "isActive": bool,
   "createdAt": RFC3339,
@@ -1871,6 +1874,26 @@ Response data: `GCWorkerEventGoalsResponse`
   "id": int64,
   "username": string,
   "name": string
+}
+```
+
+### VMDiskTuning Type
+```
+{
+  "ioTimeoutS": int,
+  "probeWidth": int,
+  "readAheadBlocks": int,
+  "readAheadMib": int
+}
+```
+
+### VMDiskTuningInput Type
+```
+{
+  "ioTimeoutS"?: int,
+  "probeWidth"?: int,
+  "readAheadBlocks"?: int,
+  "readAheadMib"?: int
 }
 ```
 

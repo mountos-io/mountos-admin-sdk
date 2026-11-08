@@ -154,6 +154,23 @@ types:
     - "createdAt: datetime"
     - "updatedAt: datetime"
 
+  # Resolved vm_disk slow-link options of a storage. A value the storage config does
+  # not set shows its default.
+  VMDiskTuning:
+    - "ioTimeoutS: int"
+    - "probeWidth: int"
+    - "readAheadBlocks: int"
+    - "readAheadMib: int"
+
+  # vm_disk slow-link options to set. An unset field is unchanged on edit and takes the
+  # default on create. Ranges: ioTimeoutS 1 to 600, probeWidth 1 to 128, readAheadBlocks
+  # 0 to 1024 (0 turns read-ahead off), readAheadMib 1 to 2048.
+  VMDiskTuningInput:
+    - "ioTimeoutS: int?"
+    - "probeWidth: int?"
+    - "readAheadBlocks: int?"
+    - "readAheadMib: int?"
+
   Storage:
     - "id: int64"
     - "uuid: string"
@@ -176,6 +193,9 @@ types:
     - "blockSize: int32?"
     # Option of the "vmdisk" config category: vm_disk volumes of the storage share equal chunks.
     - "vmdiskDedup: bool"
+    # Options of the "vmdisk" config category that tune the host and gcserv for a slow or
+    # distant object storage.
+    - "vmdiskTuning: VMDiskTuning"
     # direct_access ("maintenance mode"): when true a block storage bypasses blockserv and
     # reads/writes its backing object store directly, so blockserv can be stopped/upgraded.
     - "directAccess: bool?"
@@ -1235,6 +1255,8 @@ resources:
           - "blockSize: int32"
           # vm_disk dedup option of the storage, default false.
           - "vmdiskDedup: bool"
+          # vm_disk slow-link options of the storage. Unset fields take the defaults.
+          - "vmdiskTuning: VMDiskTuningInput"
           - "accessKey: string"
           - "secretKey: string"
         response:
@@ -1283,6 +1305,8 @@ resources:
           - "blockSize: int32"
           # vm_disk dedup option. Editable while the storage has volumes. Unset leaves it unchanged.
           - "vmdiskDedup: bool"
+          # vm_disk slow-link options. Editable while the storage has volumes. Unset fields stay unchanged.
+          - "vmdiskTuning: VMDiskTuningInput"
         response:
           - "id: int64"
 
