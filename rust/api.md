@@ -1716,7 +1716,8 @@ Response data: `GCWorkerEventGoalsResponse`
   "args"?: string[],
   "truncated"?: bool,
   "mountOptions"?: string[],
-  "flags"?: MountFlag[]
+  "flags"?: MountFlag[],
+  "additionalSettings"?: MountSetting[]
 }
 ```
 
@@ -1735,6 +1736,14 @@ Response data: `GCWorkerEventGoalsResponse`
   "mount"?: MountDetails,
   "lastHeartbeat"?: int64,
   "ageSeconds"?: int64
+}
+```
+
+### MountSetting Type
+```
+{
+  "label": string,
+  "value": string
 }
 ```
 

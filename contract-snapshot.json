@@ -1399,6 +1399,11 @@
     },
     "MountDetails": {
       "fields": {
+        "additionalSettings": {
+          "type": "MountSetting[]",
+          "required": false,
+          "optional": true
+        },
         "args": {
           "type": "string[]",
           "required": false,
@@ -1466,6 +1471,20 @@
           "type": "MountDetails",
           "required": false,
           "optional": true
+        }
+      }
+    },
+    "MountSetting": {
+      "fields": {
+        "label": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "value": {
+          "type": "string",
+          "required": false,
+          "optional": false
         }
       }
     },

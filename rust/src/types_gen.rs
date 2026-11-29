@@ -1480,6 +1480,8 @@ pub struct MountDetails {
     pub mount_options: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub flags: Option<Vec<MountFlag>>,
+    #[serde(rename = "additionalSettings", skip_serializing_if = "Option::is_none")]
+    pub additional_settings: Option<Vec<MountSetting>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1489,6 +1491,13 @@ pub struct MountFlag {
     pub value: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct MountSetting {
+    pub label: String,
+    pub value: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

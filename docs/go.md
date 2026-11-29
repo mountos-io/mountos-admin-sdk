@@ -650,6 +650,7 @@ type MountDetails struct {
     Truncated                *bool                    `json:"truncated,omitempty"`
     MountOptions             []string                 `json:"mountOptions,omitempty"`
     Flags                    []MountFlag              `json:"flags,omitempty"`
+    AdditionalSettings       []MountSetting           `json:"additionalSettings,omitempty"`
 }
 ```
 
@@ -670,6 +671,15 @@ type MountReportResponse struct {
     Mount                    MountDetails             `json:"mount,omitempty"`
     LastHeartbeat            *int64                   `json:"lastHeartbeat,omitempty"`
     AgeSeconds               *int64                   `json:"ageSeconds,omitempty"`
+}
+```
+
+### `MountSetting`
+
+```go
+type MountSetting struct {
+    Label                    string                   `json:"label"`
+    Value                    string                   `json:"value"`
 }
 ```
 

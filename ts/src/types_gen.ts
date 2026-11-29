@@ -685,12 +685,18 @@ export interface MountDetails {
   truncated?: boolean
   mountOptions?: string[]
   flags?: MountFlag[]
+  additionalSettings?: MountSetting[]
 }
 
 export interface MountFlag {
   name: string
   value: string
   source?: string
+}
+
+export interface MountSetting {
+  label: string
+  value: string
 }
 
 export interface MoveVolumeFailure {

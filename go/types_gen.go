@@ -917,13 +917,14 @@ type LicenseRecord struct {
 }
 
 type MountDetails struct {
-	_            struct{}    // callers must name fields
-	Command      *string     `json:"command,omitempty"`
-	MountPoint   *string     `json:"mountPoint,omitempty"`
-	Args         []string    `json:"args,omitempty"`
-	Truncated    *bool       `json:"truncated,omitempty"`
-	MountOptions []string    `json:"mountOptions,omitempty"`
-	Flags        []MountFlag `json:"flags,omitempty"`
+	_                  struct{}       // callers must name fields
+	Command            *string        `json:"command,omitempty"`
+	MountPoint         *string        `json:"mountPoint,omitempty"`
+	Args               []string       `json:"args,omitempty"`
+	Truncated          *bool          `json:"truncated,omitempty"`
+	MountOptions       []string       `json:"mountOptions,omitempty"`
+	Flags              []MountFlag    `json:"flags,omitempty"`
+	AdditionalSettings []MountSetting `json:"additionalSettings,omitempty"`
 }
 
 type MountFlag struct {
@@ -931,6 +932,12 @@ type MountFlag struct {
 	Name   string   `json:"name"`
 	Value  string   `json:"value"`
 	Source *string  `json:"source,omitempty"`
+}
+
+type MountSetting struct {
+	_     struct{} // callers must name fields
+	Label string   `json:"label"`
+	Value string   `json:"value"`
 }
 
 type MoveVolumeFailure struct {

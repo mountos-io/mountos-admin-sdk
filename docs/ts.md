@@ -582,6 +582,7 @@ interface MountDetails {
   truncated?: boolean;
   mountOptions?: string[];
   flags?: MountFlag[];
+  additionalSettings?: MountSetting[];
 }
 ```
 
@@ -602,6 +603,15 @@ interface MountReportResponse {
   mount?: MountDetails;
   lastHeartbeat?: number;
   ageSeconds?: number;
+}
+```
+
+### `MountSetting`
+
+```typescript
+interface MountSetting {
+  label: string;
+  value: string;
 }
 ```
 

@@ -635,6 +635,7 @@ pub struct MountDetails {
     pub truncated: Option<bool>,
     pub mount_options: Option<Vec<String>>,
     pub flags: Option<Vec<MountFlag>>,
+    pub additional_settings: Option<Vec<MountSetting>>,
 }
 ```
 
@@ -655,6 +656,15 @@ pub struct MountReportResponse {
     pub mount: Option<MountDetails>,
     pub last_heartbeat: Option<i64>,
     pub age_seconds: Option<i64>,
+}
+```
+
+### `MountSetting`
+
+```rust
+pub struct MountSetting {
+    pub label: String,
+    pub value: String,
 }
 ```
 

@@ -678,6 +678,11 @@ types:
     - "truncated: bool?"
     - "mountOptions: string[]?"
     - "flags: MountFlag[]?"
+    - "additionalSettings: MountSetting[]?"
+
+  MountSetting:
+    - "label: string"
+    - "value: string"
 
   MountReportResponse:
     - "mount: MountDetails?"
