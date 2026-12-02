@@ -131,6 +131,34 @@ test('vmdisk growDisk posts newSize and keeps the size as a string', async () =>
   })
 })
 
+test('vmdisk listGroups pages by name and deleteGroup sends confirm', async () => {
+  const data = { next: 'vm1', truncated: false, items: [{ name: 'vm1', complete: true, restoring: false, endpoints: [{ endpoint: 'mem', ref: '@group/vm1/mem', durability: 'floored', version: bigId, disk: '2', creatorFork: 0, memory: true }] }] }
+  await withServer(data, async (client, seen) => {
+    const page = await client.vmDisks.listGroups(7, 'main', undefined, 1)
+    assert.equal(page.next, 'vm1')
+    assert.equal(page.items[0].endpoints[0].version, bigId)
+    assert.equal(page.items[0].complete, true)
+    await client.vmDisks.listGroups(7, 'main', page.next, 1)
+    assert.equal(seen[0].url.pathname, `${base}/groups`)
+    assert.equal(seen[0].url.searchParams.has('after'), false)
+    assert.equal(seen[1].url.searchParams.get('after'), 'vm1')
+    await client.vmDisks.deleteGroup(7, 'main', { name: 'vm1', confirm: true })
+    assert.equal(seen[2].method, 'POST')
+    assert.equal(seen[2].url.pathname, `${base}/groups/delete`)
+    assert.deepEqual(seen[2].body, { name: 'vm1', confirm: true })
+  })
+})
+
+test('vmdisk getCheckpoint reads the checkpoint of a version', async () => {
+  const data = { compat: '', durability: 'floored', version: bigId, disk: '2', bytes: '100', plainBytes: '0', parts: 1, fullyDurable: true }
+  await withServer(data, async (client, seen) => {
+    const cp = await client.vmDisks.getCheckpoint(7, 'main', bigId)
+    assert.equal(cp.version, bigId)
+    assert.equal(cp.fullyDurable, true)
+    assert.equal(seen[0].url.pathname, `${base}/versions/${bigId}/checkpoint`)
+  })
+})
+
 async function growRefusal(status: number, message: string): Promise<unknown> {
   const server = http.createServer((_req, res) => {
     res.statusCode = status

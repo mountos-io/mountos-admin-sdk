@@ -955,6 +955,53 @@ types:
     - "items: VmDiskClone[]"
     - "next: string"
 
+  # One ref of a hibernation group. memory marks the ref of the memory
+  # checkpoint. durability is the class that the seal of the version reported:
+  # unspecified, local_only, single_copy, two_copies or floored. creatorFork is
+  # the fork that made the ref. A group delete removes only the refs of its own
+  # fork.
+  VmDiskGroupEndpoint:
+    - "endpoint: string"
+    - "ref: string"
+    - "durability: string"
+    - "version: string"
+    - "disk: string"
+    - "creatorFork: int64"
+    - "memory: bool"
+
+  # One hibernation group. complete is true when the group holds its memory
+  # ref. A restore refuses a group that is not complete. restoring is true
+  # while a restore holds the memory version of the group.
+  VmDiskGroup:
+    - "name: string"
+    - "endpoints: VmDiskGroupEndpoint[]"
+    - "complete: bool"
+    - "restoring: bool"
+
+  # A page of groups in name order. Pass next back as after for the following
+  # page. next is "" on the last page. truncated is true when the volume holds
+  # more group refs than one list reads (4096), and the list can then miss
+  # groups or endpoints.
+  VmDiskGroupPage:
+    - "next: string"
+    - "items: VmDiskGroup[]"
+    - "truncated: bool"
+
+  # The memory checkpoint of one version. bytes is the stored size of the parts
+  # and plainBytes the decoded size ("0" when not known). durability is the
+  # class that the seal reported (see VmDiskGroupEndpoint). fullyDurable is true
+  # when the class is floored: the checkpoint is in the object store. compat is
+  # the compat label, "" for none.
+  VmDiskCheckpoint:
+    - "compat: string"
+    - "durability: string"
+    - "version: string"
+    - "disk: string"
+    - "bytes: string"
+    - "plainBytes: string"
+    - "parts: int64"
+    - "fullyDurable: bool"
+
   # The answer of a disk grow. size is the size of the disk in bytes after the
   # grow, a decimal string.
   VmDiskGrown:
@@ -1881,7 +1928,7 @@ resources:
 
   # Disks, versions, refs and sessions of one fork of a vm_disk volume. Every
   # route answers 400 for a volume of another type. A user-role caller sees
-  # only its own volume. Detach, discard and disk delete need a system admin. A write takes
+  # only its own volume. Detach, discard, disk delete and group delete need a system admin. A write takes
   # an optional opKey of 32 hex digits. A retry with the same opKey repeats the
   # first result.
   - name: VmDisks
@@ -1987,6 +2034,13 @@ resources:
           - "limit: int"
         responseType: VmDiskVersionPage
 
+      # The memory checkpoint of a version and its durability. A version that
+      # holds no memory checkpoint answers 400. An unknown version answers 404.
+      - action: getCheckpoint
+        method: GET
+        path: /versions/:versionId/checkpoint
+        responseType: VmDiskCheckpoint
+
       # Makes count child disks of a sealed version, each with an attached
       # session. kind and mode default on the server. minSize grows a child
       # beyond the size of the version.
@@ -2050,6 +2104,31 @@ resources:
           - "name: string!"
           - "expectVersionId: string?"
           - "opKey: string?"
+
+      # The hibernation groups of the fork, in name order, each with its
+      # endpoints and its restore state. after is the last group name of the
+      # page before. limit is at most 256. The refs of a restore never show.
+      - action: listGroups
+        method: GET
+        path: /groups
+        query:
+          - "after: string"
+          - "limit: int"
+        responseType: VmDiskGroupPage
+
+      # System admin only. Deletes the refs of a group that this fork made, the
+      # memory ref first, and answers the deleted refs. The versions lose the
+      # pins of the refs, so the GC can then reclaim their data. confirm must
+      # be true, else the call answers 400. A group that a restore holds
+      # answers 503.
+      - action: deleteGroup
+        method: POST
+        path: /groups/delete
+        request:
+          - "name: string!"
+          - "confirm: bool!"
+          - "opKey: string?"
+        responseType: VmDiskRefPage
 
       - action: listSessions
         method: GET

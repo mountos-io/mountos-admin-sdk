@@ -526,6 +526,18 @@ type VmDiskVersion struct {
 	Delta         bool     `json:"delta"`
 }
 
+type VmDiskCheckpoint struct {
+	_            struct{} // callers must name fields
+	Compat       string   `json:"compat"`
+	Durability   string   `json:"durability"`
+	Version      string   `json:"version"`
+	Disk         string   `json:"disk"`
+	Bytes        string   `json:"bytes"`
+	PlainBytes   string   `json:"plainBytes"`
+	Parts        int64    `json:"parts"`
+	FullyDurable bool     `json:"fullyDurable"`
+}
+
 type VmDiskClonePage struct {
 	_     struct{}      // callers must name fields
 	Items []VmDiskClone `json:"items"`
@@ -552,6 +564,13 @@ type VmDiskRef struct {
 	Fixed       bool     `json:"fixed"`
 	CreatedAt   int64    `json:"createdAt"`
 	CreatorFork int64    `json:"creatorFork"`
+}
+
+type VmDiskGroupPage struct {
+	_         struct{}      // callers must name fields
+	Next      string        `json:"next"`
+	Items     []VmDiskGroup `json:"items"`
+	Truncated bool          `json:"truncated"`
 }
 
 type VmDiskSessionPage struct {
@@ -1055,6 +1074,25 @@ type VmDiskCount struct {
 	_     struct{} // callers must name fields
 	Name  string   `json:"name"`
 	Count int64    `json:"count"`
+}
+
+type VmDiskGroup struct {
+	_         struct{}              // callers must name fields
+	Name      string                `json:"name"`
+	Endpoints []VmDiskGroupEndpoint `json:"endpoints"`
+	Complete  bool                  `json:"complete"`
+	Restoring bool                  `json:"restoring"`
+}
+
+type VmDiskGroupEndpoint struct {
+	_           struct{} // callers must name fields
+	Endpoint    string   `json:"endpoint"`
+	Ref         string   `json:"ref"`
+	Durability  string   `json:"durability"`
+	Version     string   `json:"version"`
+	Disk        string   `json:"disk"`
+	CreatorFork int64    `json:"creatorFork"`
+	Memory      bool     `json:"memory"`
 }
 
 type VmDiskHost struct {
@@ -1659,6 +1697,13 @@ type DeleteVmDiskRefRequest struct {
 	Name            string   `json:"name"`
 	ExpectVersionID *string  `json:"expectVersionId,omitempty"`
 	OpKey           *string  `json:"opKey,omitempty"`
+}
+
+type DeleteVmDiskGroupRequest struct {
+	_       struct{} // callers must name fields
+	Name    string   `json:"name"`
+	Confirm bool     `json:"confirm"`
+	OpKey   *string  `json:"opKey,omitempty"`
 }
 
 type DetachVmDiskSessionRequest struct {

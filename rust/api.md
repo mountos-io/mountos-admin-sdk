@@ -959,6 +959,12 @@ Param: `versionId`
 Query: `after=string`, `limit=int`
 Response data: `VmDiskVersionPage`
 
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/checkpoint
+Param: `volumeId`
+Param: `forkName`
+Param: `versionId`
+Response data: `VmDiskCheckpoint`
+
 ### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/clone
 Param: `volumeId`
 Param: `forkName`
@@ -1026,6 +1032,25 @@ Request:
   "opKey"?: string
 }
 ```
+
+### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/groups
+Param: `volumeId`
+Param: `forkName`
+Query: `after=string`, `limit=int`
+Response data: `VmDiskGroupPage`
+
+### POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/groups/delete
+Param: `volumeId`
+Param: `forkName`
+Request:
+```
+{
+  "name": string(required),
+  "confirm": bool(required),
+  "opKey"?: string
+}
+```
+Response data: `VmDiskRefPage`
 
 ### GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/sessions
 Param: `volumeId`
@@ -1917,6 +1942,20 @@ Response data: `GCWorkerEventGoalsResponse`
 }
 ```
 
+### VmDiskCheckpoint Type
+```
+{
+  "compat": string,
+  "durability": string,
+  "version": string,
+  "disk": string,
+  "bytes": string,
+  "plainBytes": string,
+  "parts": int64,
+  "fullyDurable": bool
+}
+```
+
 ### VmDiskClone Type
 ```
 {
@@ -1939,6 +1978,38 @@ Response data: `GCWorkerEventGoalsResponse`
 {
   "name": string,
   "count": int64
+}
+```
+
+### VmDiskGroup Type
+```
+{
+  "name": string,
+  "endpoints": VmDiskGroupEndpoint[],
+  "complete": bool,
+  "restoring": bool
+}
+```
+
+### VmDiskGroupEndpoint Type
+```
+{
+  "endpoint": string,
+  "ref": string,
+  "durability": string,
+  "version": string,
+  "disk": string,
+  "creatorFork": int64,
+  "memory": bool
+}
+```
+
+### VmDiskGroupPage Type
+```
+{
+  "next": string,
+  "items": VmDiskGroup[],
+  "truncated": bool
 }
 ```
 

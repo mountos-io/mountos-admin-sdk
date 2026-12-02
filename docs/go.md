@@ -989,6 +989,21 @@ type VmDisk struct {
 }
 ```
 
+### `VmDiskCheckpoint`
+
+```go
+type VmDiskCheckpoint struct {
+    Compat                   string                   `json:"compat"`
+    Durability               string                   `json:"durability"`
+    Version                  string                   `json:"version"`
+    Disk                     string                   `json:"disk"`
+    Bytes                    string                   `json:"bytes"`
+    PlainBytes               string                   `json:"plainBytes"`
+    Parts                    int64                    `json:"parts"`
+    FullyDurable             bool                     `json:"fullyDurable"`
+}
+```
+
 ### `VmDiskClone`
 
 ```go
@@ -1014,6 +1029,41 @@ type VmDiskClonePage struct {
 type VmDiskCount struct {
     Name                     string                   `json:"name"`
     Count                    int64                    `json:"count"`
+}
+```
+
+### `VmDiskGroup`
+
+```go
+type VmDiskGroup struct {
+    Name                     string                   `json:"name"`
+    Endpoints                []VmDiskGroupEndpoint    `json:"endpoints"`
+    Complete                 bool                     `json:"complete"`
+    Restoring                bool                     `json:"restoring"`
+}
+```
+
+### `VmDiskGroupEndpoint`
+
+```go
+type VmDiskGroupEndpoint struct {
+    Endpoint                 string                   `json:"endpoint"`
+    Ref                      string                   `json:"ref"`
+    Durability               string                   `json:"durability"`
+    Version                  string                   `json:"version"`
+    Disk                     string                   `json:"disk"`
+    CreatorFork              int64                    `json:"creatorFork"`
+    Memory                   bool                     `json:"memory"`
+}
+```
+
+### `VmDiskGroupPage`
+
+```go
+type VmDiskGroupPage struct {
+    Next                     string                   `json:"next"`
+    Items                    []VmDiskGroup            `json:"items"`
+    Truncated                bool                     `json:"truncated"`
 }
 ```
 
@@ -2553,6 +2603,12 @@ func (s *VmDisksService) GetVersion(ctx context.Context, volumeID int64, forkNam
 func (s *VmDisksService) ListChildren(ctx context.Context, volumeID int64, forkName string, versionID string, after string, limit int) (*VmDiskVersionPage, error)
 ```
 
+#### `GetCheckpoint` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/checkpoint
+
+```go
+func (s *VmDisksService) GetCheckpoint(ctx context.Context, volumeID int64, forkName string, versionID string) (*VmDiskCheckpoint, error)
+```
+
 #### `CloneVersion` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/clone
 
 ```go
@@ -2629,6 +2685,28 @@ Request body:
 type DeleteVmDiskRefRequest struct {
     Name                     string                   `json:"name"`
     ExpectVersionID          *string                  `json:"expectVersionId,omitempty"`
+    OpKey                    *string                  `json:"opKey,omitempty"`
+}
+```
+
+#### `ListGroups` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/groups
+
+```go
+func (s *VmDisksService) ListGroups(ctx context.Context, volumeID int64, forkName string, after string, limit int) (*VmDiskGroupPage, error)
+```
+
+#### `DeleteGroup` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/groups/delete
+
+```go
+func (s *VmDisksService) DeleteGroup(ctx context.Context, volumeID int64, forkName string, req *DeleteVmDiskGroupRequest) (*VmDiskRefPage, error)
+```
+
+Request body:
+
+```go
+type DeleteVmDiskGroupRequest struct {
+    Name                     string                   `json:"name"`
+    Confirm                  bool                     `json:"confirm"`
     OpKey                    *string                  `json:"opKey,omitempty"`
 }
 ```

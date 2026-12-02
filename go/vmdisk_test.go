@@ -263,71 +263,66 @@ func TestVmDiskGrowDiskRefusals(t *testing.T) {
 	}
 }
 
-func TestVmDiskListGroupsJoinsRefsByGroup(t *testing.T) {
+func TestVmDiskListGroupsPagesByName(t *testing.T) {
 	var got []vmdiskRequest
-	pages := []string{
-		`{"items":[{"name":"@group/b/vm1","id":"1"},{"name":"@group/a/vm1","id":"2"},{"name":"@group/bad","id":"3"}],"next":"3"}`,
-		`{"items":[{"name":"@group/a/vm2","id":"4"},{"name":"other","id":"5"}],"next":"0"}`,
-	}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got = append(got, vmdiskRequest{method: r.Method, path: r.URL.Path, query: r.URL.Query()})
-		w.Header().Set("Content-Type", "application/json")
-		page := pages[len(pages)-1]
-		if len(got) <= len(pages) {
-			page = pages[len(got)-1]
-		}
-		if len(got) > len(pages)+2 {
-			page = `{"items":[],"next":"0"}`
-		}
-		_, _ = w.Write([]byte(`{"status":"success","message":"ok","data":` + page + `}`))
-	}))
-	t.Cleanup(srv.Close)
-	c := newTestClient(t, srv.URL)
+	c := vmdiskServer(t, `{"next":"vm1","truncated":false,"items":[{"name":"vm1","complete":true,"restoring":true,`+
+		`"endpoints":[{"endpoint":"mem","ref":"@group/vm1/mem","durability":"floored","version":"`+bigID+`","disk":"2","creatorFork":0,"memory":true}]}]}`, &got)
 
-	groups, err := c.VmDisks.ListGroups(context.Background(), 7, "main")
+	page, err := c.VmDisks.ListGroups(context.Background(), 7, "main", "", 1)
 	if err != nil {
-		t.Fatalf("ListGroups: %v", err)
+		t.Fatalf("ListGroups page 1: %v", err)
 	}
-	if len(got) != 2 {
-		t.Fatalf("requests = %d, want 2", len(got))
+	if len(page.Items) != 1 || page.Next != "vm1" || !page.Items[0].Complete || !page.Items[0].Restoring {
+		t.Fatalf("page 1 = %+v", page)
 	}
-	if got[0].path != vmdiskBase+"/refs" || got[0].query.Get("prefix") != "@group/" {
-		t.Errorf("request 1 = %s prefix %q", got[0].path, got[0].query.Get("prefix"))
+	ep := page.Items[0].Endpoints
+	if len(ep) != 1 || ep[0].Version != bigID || !ep[0].Memory || ep[0].Durability != "floored" {
+		t.Errorf("endpoints = %+v", ep)
+	}
+	if _, err := c.VmDisks.ListGroups(context.Background(), 7, "main", page.Next, 1); err != nil {
+		t.Fatalf("ListGroups page 2: %v", err)
+	}
+	if got[0].path != vmdiskBase+"/groups" || got[0].method != http.MethodGet {
+		t.Errorf("request 1 = %s %s", got[0].method, got[0].path)
 	}
 	if _, has := got[0].query["after"]; has {
 		t.Errorf("page 1 sent after %q, want none", got[0].query["after"])
 	}
-	if a := got[1].query.Get("after"); a != "3" {
-		t.Errorf("page 2 after = %q, want 3", a)
-	}
-	if len(groups) != 2 || groups[0].Name != "a" || groups[1].Name != "b" {
-		t.Fatalf("groups = %+v, want a then b", groups)
-	}
-	if len(groups[0].Endpoints) != 2 || groups[0].Endpoints[0].Endpoint != "vm1" || groups[0].Endpoints[1].Endpoint != "vm2" {
-		t.Errorf("group a endpoints = %+v, want vm1 and vm2 joined across pages", groups[0].Endpoints)
-	}
-	if len(groups[1].Endpoints) != 1 || groups[1].Endpoints[0].Ref.ID != "1" {
-		t.Errorf("group b endpoints = %+v", groups[1].Endpoints)
+	if a := got[1].query.Get("after"); a != "vm1" {
+		t.Errorf("page 2 after = %q, want vm1", a)
 	}
 }
 
-func TestVmDiskListGroupsStopsOnStuckCursor(t *testing.T) {
-	calls := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		calls++
-		next := "5"
-		if calls > 5 {
-			next = "0"
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"status":"success","message":"ok","data":{"items":[],"next":"` + next + `"}}`))
-	}))
-	t.Cleanup(srv.Close)
-	c := newTestClient(t, srv.URL)
-	if _, err := c.VmDisks.ListGroups(context.Background(), 7, "main"); err != nil {
-		t.Fatalf("ListGroups: %v", err)
+func TestVmDiskDeleteGroupSendsConfirm(t *testing.T) {
+	var got []vmdiskRequest
+	c := vmdiskServer(t, `{"items":[{"name":"@group/vm1/mem","id":"3","version":"5"}],"next":"0"}`, &got)
+	page, err := c.VmDisks.DeleteGroup(context.Background(), 7, "main", &sdk.DeleteVmDiskGroupRequest{Name: "vm1", Confirm: true})
+	if err != nil {
+		t.Fatalf("DeleteGroup: %v", err)
 	}
-	if calls > 3 {
-		t.Errorf("calls = %d, a cursor that does not advance must end the loop", calls)
+	if len(page.Items) != 1 || page.Items[0].Name != "@group/vm1/mem" {
+		t.Errorf("answer = %+v", page)
+	}
+	r := got[0]
+	if r.method != http.MethodPost || r.path != vmdiskBase+"/groups/delete" || r.body["name"] != "vm1" || r.body["confirm"] != true {
+		t.Errorf("request = %s %s %v", r.method, r.path, r.body)
+	}
+	if _, has := r.body["opKey"]; has {
+		t.Errorf("body sent opKey %v, want none", r.body["opKey"])
+	}
+}
+
+func TestVmDiskGetCheckpoint(t *testing.T) {
+	var got []vmdiskRequest
+	c := vmdiskServer(t, `{"compat":"","durability":"two_copies","version":"`+bigID+`","disk":"2","bytes":"100","plainBytes":"0","parts":1,"fullyDurable":false}`, &got)
+	cp, err := c.VmDisks.GetCheckpoint(context.Background(), 7, "main", bigID)
+	if err != nil {
+		t.Fatalf("GetCheckpoint: %v", err)
+	}
+	if cp.Version != bigID || cp.FullyDurable || cp.Durability != "two_copies" || cp.Parts != 1 {
+		t.Errorf("checkpoint = %+v", cp)
+	}
+	if got[0].path != vmdiskBase+"/versions/"+bigID+"/checkpoint" || got[0].method != http.MethodGet {
+		t.Errorf("request = %s %s", got[0].method, got[0].path)
 	}
 }

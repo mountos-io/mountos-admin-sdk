@@ -831,6 +831,21 @@ pub struct VmDiskVersion {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[non_exhaustive]
+pub struct VmDiskCheckpoint {
+    pub compat: String,
+    pub durability: String,
+    pub version: String,
+    pub disk: String,
+    pub bytes: String,
+    #[serde(rename = "plainBytes")]
+    pub plain_bytes: String,
+    pub parts: i64,
+    #[serde(rename = "fullyDurable")]
+    pub fully_durable: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct VmDiskClonePage {
     pub items: Vec<VmDiskClone>,
     pub next: String,
@@ -861,6 +876,14 @@ pub struct VmDiskRef {
     pub created_at: i64,
     #[serde(rename = "creatorFork")]
     pub creator_fork: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskGroupPage {
+    pub next: String,
+    pub items: Vec<VmDiskGroup>,
+    pub truncated: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1712,6 +1735,28 @@ pub struct VmDiskClone {
 pub struct VmDiskCount {
     pub name: String,
     pub count: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskGroup {
+    pub name: String,
+    pub endpoints: Vec<VmDiskGroupEndpoint>,
+    pub complete: bool,
+    pub restoring: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct VmDiskGroupEndpoint {
+    pub endpoint: String,
+    pub r#ref: String,
+    pub durability: String,
+    pub version: String,
+    pub disk: String,
+    #[serde(rename = "creatorFork")]
+    pub creator_fork: i64,
+    pub memory: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -3836,6 +3881,32 @@ impl DeleteVmDiskRefRequest {
     pub fn with_expect_version_id(mut self, value: impl Into<String>) -> Self {
         self.expect_version_id = Some(value.into());
         self
+    }
+
+    /// Sets `op_key`.
+    pub fn with_op_key(mut self, value: impl Into<String>) -> Self {
+        self.op_key = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[non_exhaustive]
+pub struct DeleteVmDiskGroupRequest {
+    pub name: String,
+    pub confirm: bool,
+    #[serde(rename = "opKey", skip_serializing_if = "Option::is_none")]
+    pub op_key: Option<String>,
+}
+
+impl DeleteVmDiskGroupRequest {
+    /// Builds the value from its required fields. Optional fields start unset.
+    pub fn new(name: impl Into<String>, confirm: bool) -> Self {
+        Self {
+            name: name.into(),
+            confirm,
+            op_key: None,
+        }
     }
 
     /// Sets `op_key`.

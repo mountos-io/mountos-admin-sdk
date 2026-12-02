@@ -753,6 +753,10 @@ impl VmDisksService {
         self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/versions/{}/children", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(version_id)), &query).await
     }
 
+    pub async fn get_checkpoint(&self, volume_id: i64, fork_name: &str, version_id: &str) -> Result<VmDiskCheckpoint, Error> {
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/versions/{}/checkpoint", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(version_id)), &[]).await
+    }
+
     pub async fn clone_version(&self, volume_id: i64, fork_name: &str, version_id: &str, req: &CloneVmDiskVersionRequest) -> Result<VmDiskClonePage, Error> {
         self.inner.post(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/versions/{}/clone", volume_id, crate::http::encode_segment(fork_name), crate::http::encode_segment(version_id)), req).await
     }
@@ -790,6 +794,21 @@ impl VmDisksService {
 
     pub async fn delete_ref(&self, volume_id: i64, fork_name: &str, req: &DeleteVmDiskRefRequest) -> Result<(), Error> {
         self.inner.post::<serde_json::Value, _>(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/refs/delete", volume_id, crate::http::encode_segment(fork_name)), req).await.map(|_| ())
+    }
+
+    pub async fn list_groups(&self, volume_id: i64, fork_name: &str, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskGroupPage, Error> {
+        let mut query: Vec<(&str, String)> = Vec::new();
+        if let Some(v) = after {
+            query.push(("after", v.to_string()));
+        }
+        if let Some(v) = limit {
+            query.push(("limit", v.to_string()));
+        }
+        self.inner.get(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/groups", volume_id, crate::http::encode_segment(fork_name)), &query).await
+    }
+
+    pub async fn delete_group(&self, volume_id: i64, fork_name: &str, req: &DeleteVmDiskGroupRequest) -> Result<VmDiskRefPage, Error> {
+        self.inner.post(&format!("/api/v1/volumes/{}/forks/{}/vmdisk/groups/delete", volume_id, crate::http::encode_segment(fork_name)), req).await
     }
 
     pub async fn list_sessions(&self, volume_id: i64, fork_name: &str, state: Option<&str>, host: Option<&str>, disk: Option<&str>, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskSessionPage, Error> {

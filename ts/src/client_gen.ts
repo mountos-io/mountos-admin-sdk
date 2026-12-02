@@ -23,17 +23,18 @@ import type {
   VolumeForkEntryListOptions, ForkTreeMatch, VolumeForkSearchListOptions, VmDiskSummary, 
   VmDiskPage, VmDisk, CreateVmDiskDiskRequest, DeleteVmDiskDiskRequest, 
   LockVmDiskDiskRequest, UnlockVmDiskDiskRequest, GrowVmDiskDiskRequest, VmDiskGrown, 
-  VmDiskVersionPage, VmDiskVersion, CloneVmDiskVersionRequest, VmDiskClonePage, 
-  VmDiskRefPage, VmDiskResolvedRef, CreateVmDiskRefRequest, VmDiskRef, 
-  MoveVmDiskRefRequest, DeleteVmDiskRefRequest, VmDiskSessionPage, VmDiskSession, 
-  DetachVmDiskSessionRequest, DiscardVmDiskSessionRequest, EnrolVmDiskHostRequest, 
-  VmDiskHostKey, VmDiskHost, AuditLog, AuditLogListOptions, RegionAuditLogListOptions, 
-  ServiceNode, NodeStatsSample, ClientSession, ClientSessionListOptions, SessionSummary, 
-  MountReportResponse, SupportBundle, DiscoverMetaResponse, MetricsTarget, 
-  GenerateMetricTokenRequest, MetricsTokenResponse, DashboardStats, LicenseDetails, 
-  LicenseTerms, LoadLicenseRequest, LicenseLoadResult, LicenseList, ServiceAlert, 
-  AlertListOptions, AlertCountResponse, RegionAlert, RegionAlertListOptions, GCWorkerEvent, 
-  GCWorkerEventListOptions, GCWorkerEventHistogramResponse, GCWorkerEventGoalsResponse,
+  VmDiskVersionPage, VmDiskVersion, VmDiskCheckpoint, CloneVmDiskVersionRequest, 
+  VmDiskClonePage, VmDiskRefPage, VmDiskResolvedRef, CreateVmDiskRefRequest, VmDiskRef, 
+  MoveVmDiskRefRequest, DeleteVmDiskRefRequest, VmDiskGroupPage, DeleteVmDiskGroupRequest, 
+  VmDiskSessionPage, VmDiskSession, DetachVmDiskSessionRequest, 
+  DiscardVmDiskSessionRequest, EnrolVmDiskHostRequest, VmDiskHostKey, VmDiskHost, AuditLog, 
+  AuditLogListOptions, RegionAuditLogListOptions, ServiceNode, NodeStatsSample, 
+  ClientSession, ClientSessionListOptions, SessionSummary, MountReportResponse, 
+  SupportBundle, DiscoverMetaResponse, MetricsTarget, GenerateMetricTokenRequest, 
+  MetricsTokenResponse, DashboardStats, LicenseDetails, LicenseTerms, LoadLicenseRequest, 
+  LicenseLoadResult, LicenseList, ServiceAlert, AlertListOptions, AlertCountResponse, 
+  RegionAlert, RegionAlertListOptions, GCWorkerEvent, GCWorkerEventListOptions, 
+  GCWorkerEventHistogramResponse, GCWorkerEventGoalsResponse,
 } from './types_gen.js'
 
 export type RequestFn = <T>(method: string, path: string, body?: unknown, signal?: AbortSignal) => Promise<T>
@@ -540,6 +541,10 @@ export class VmDisksResource {
     return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/versions/${encodeURIComponent(versionId)}/children${queryString({ after: after, limit: limit })}`, undefined, signal)
   }
 
+  getCheckpoint(volumeId: number, forkName: string, versionId: string, signal?: AbortSignal): Promise<VmDiskCheckpoint> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/versions/${encodeURIComponent(versionId)}/checkpoint`, undefined, signal)
+  }
+
   cloneVersion(volumeId: number, forkName: string, versionId: string, req: CloneVmDiskVersionRequest, signal?: AbortSignal): Promise<VmDiskClonePage> {
     return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/versions/${encodeURIComponent(versionId)}/clone`, req, signal)
   }
@@ -562,6 +567,14 @@ export class VmDisksResource {
 
   deleteRef(volumeId: number, forkName: string, req: DeleteVmDiskRefRequest, signal?: AbortSignal): Promise<void> {
     return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/refs/delete`, req, signal)
+  }
+
+  listGroups(volumeId: number, forkName: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskGroupPage> {
+    return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/groups${queryString({ after: after, limit: limit })}`, undefined, signal)
+  }
+
+  deleteGroup(volumeId: number, forkName: string, req: DeleteVmDiskGroupRequest, signal?: AbortSignal): Promise<VmDiskRefPage> {
+    return this.client.request('POST', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/vmdisk/groups/delete`, req, signal)
   }
 
   listSessions(volumeId: number, forkName: string, state?: string, host?: string, disk?: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskSessionPage> {

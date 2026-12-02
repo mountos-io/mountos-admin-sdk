@@ -325,6 +325,17 @@ export interface VmDiskVersion {
   delta: boolean
 }
 
+export interface VmDiskCheckpoint {
+  compat: string
+  durability: string
+  version: string
+  disk: string
+  bytes: string
+  plainBytes: string
+  parts: number
+  fullyDurable: boolean
+}
+
 export interface VmDiskClonePage {
   items: VmDiskClone[]
   next: string
@@ -347,6 +358,12 @@ export interface VmDiskRef {
   fixed: boolean
   createdAt: number
   creatorFork: number
+}
+
+export interface VmDiskGroupPage {
+  next: string
+  items: VmDiskGroup[]
+  truncated: boolean
 }
 
 export interface VmDiskSessionPage {
@@ -803,6 +820,23 @@ export interface VmDiskCount {
   count: number
 }
 
+export interface VmDiskGroup {
+  name: string
+  endpoints: VmDiskGroupEndpoint[]
+  complete: boolean
+  restoring: boolean
+}
+
+export interface VmDiskGroupEndpoint {
+  endpoint: string
+  ref: string
+  durability: string
+  version: string
+  disk: string
+  creatorFork: number
+  memory: boolean
+}
+
 export interface VmDiskHost {
   hostId: string
   name: string
@@ -1205,6 +1239,12 @@ export interface MoveVmDiskRefRequest {
 export interface DeleteVmDiskRefRequest {
   name: string
   expectVersionId?: string
+  opKey?: string
+}
+
+export interface DeleteVmDiskGroupRequest {
+  name: string
+  confirm: boolean
   opKey?: string
 }
 

@@ -2367,6 +2367,50 @@
         }
       }
     },
+    "VmDiskCheckpoint": {
+      "fields": {
+        "bytes": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "compat": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "disk": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "durability": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "fullyDurable": {
+          "type": "bool",
+          "required": false,
+          "optional": false
+        },
+        "parts": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        },
+        "plainBytes": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "version": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
     "VmDiskClone": {
       "fields": {
         "disk": {
@@ -2409,6 +2453,88 @@
         },
         "name": {
           "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskGroup": {
+      "fields": {
+        "complete": {
+          "type": "bool",
+          "required": false,
+          "optional": false
+        },
+        "endpoints": {
+          "type": "VmDiskGroupEndpoint[]",
+          "required": false,
+          "optional": false
+        },
+        "name": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "restoring": {
+          "type": "bool",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskGroupEndpoint": {
+      "fields": {
+        "creatorFork": {
+          "type": "int64",
+          "required": false,
+          "optional": false
+        },
+        "disk": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "durability": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "endpoint": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "memory": {
+          "type": "bool",
+          "required": false,
+          "optional": false
+        },
+        "ref": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "version": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        }
+      }
+    },
+    "VmDiskGroupPage": {
+      "fields": {
+        "items": {
+          "type": "VmDiskGroup[]",
+          "required": false,
+          "optional": false
+        },
+        "next": {
+          "type": "string",
+          "required": false,
+          "optional": false
+        },
+        "truncated": {
+          "type": "bool",
           "required": false,
           "optional": false
         }

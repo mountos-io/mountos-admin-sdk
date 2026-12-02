@@ -965,6 +965,14 @@ func (s *VmDisksService) ListChildren(ctx context.Context, volumeID int64, forkN
 	return decodeJSON[VmDiskVersionPage](data)
 }
 
+func (s *VmDisksService) GetCheckpoint(ctx context.Context, volumeID int64, forkName string, versionID string) (*VmDiskCheckpoint, error) {
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/versions/%s/checkpoint", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(versionID)))
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskCheckpoint](data)
+}
+
 func (s *VmDisksService) CloneVersion(ctx context.Context, volumeID int64, forkName string, versionID string, req *CloneVmDiskVersionRequest) (*VmDiskClonePage, error) {
 	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/versions/%s/clone", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName), url.PathEscape(versionID)), req)
 	if err != nil {
@@ -1021,6 +1029,27 @@ func (s *VmDisksService) MoveRef(ctx context.Context, volumeID int64, forkName s
 func (s *VmDisksService) DeleteRef(ctx context.Context, volumeID int64, forkName string, req *DeleteVmDiskRefRequest) error {
 	_, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/refs/delete", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName)), req)
 	return err
+}
+
+func (s *VmDisksService) ListGroups(ctx context.Context, volumeID int64, forkName string, after string, limit int) (*VmDiskGroupPage, error) {
+	q := url.Values{}
+	if after != "" {
+		q.Set("after", after)
+	}
+	q.Set("limit", strconv.Itoa(limit))
+	data, err := s.c.get(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/groups", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName))+"?"+q.Encode())
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskGroupPage](data)
+}
+
+func (s *VmDisksService) DeleteGroup(ctx context.Context, volumeID int64, forkName string, req *DeleteVmDiskGroupRequest) (*VmDiskRefPage, error) {
+	data, err := s.c.post(ctx, fmt.Sprintf("/api/v1/volumes/%s/forks/%s/vmdisk/groups/delete", strconv.FormatInt(volumeID, 10), url.PathEscape(forkName)), req)
+	if err != nil {
+		return nil, err
+	}
+	return decodeJSON[VmDiskRefPage](data)
 }
 
 func (s *VmDisksService) ListSessions(ctx context.Context, volumeID int64, forkName string, state string, host string, disk string, after string, limit int) (*VmDiskSessionPage, error) {

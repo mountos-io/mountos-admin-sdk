@@ -6,8 +6,8 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use mountos_admin_sdk::{
-    Client, CloneVmDiskVersionRequest, Config, DeleteVmDiskRefRequest, EnrolVmDiskHostRequest,
-    Error, GrowVmDiskDiskRequest,
+    Client, CloneVmDiskVersionRequest, Config, DeleteVmDiskGroupRequest, DeleteVmDiskRefRequest,
+    EnrolVmDiskHostRequest, Error, GrowVmDiskDiskRequest,
 };
 use std::io::{Read, Write};
 use std::net::TcpListener;
@@ -276,6 +276,85 @@ async fn vmdisk_grow_disk_posts_new_size() {
     assert_eq!(
         body,
         serde_json::json!({"newSize": "2097152", "opKey": key})
+    );
+}
+
+#[tokio::test]
+async fn vmdisk_list_groups_pages_by_name() {
+    let data = serde_json::json!({"next": "vm1", "truncated": false, "items": [{"name": "vm1", "complete": true, "restoring": false,
+        "endpoints": [{"endpoint": "mem", "ref": "@group/vm1/mem", "durability": "floored", "version": BIG_ID, "disk": "2", "creatorFork": 0, "memory": true}]}]});
+    let (base_url, handle) = fixture_server(data, 2);
+    let c = client(base_url);
+
+    let page = c
+        .vm_disks
+        .list_groups(7, "main", None, Some(1))
+        .await
+        .expect("page 1");
+    assert_eq!(page.next, "vm1");
+    assert_eq!(page.items[0].endpoints[0].version, BIG_ID);
+    assert!(page.items[0].complete);
+    c.vm_disks
+        .list_groups(7, "main", Some(&page.next), Some(1))
+        .await
+        .expect("page 2");
+
+    let seen = handle.join().expect("server thread");
+    assert!(
+        seen[0].0.starts_with(&format!("GET {BASE}/groups?")) && !seen[0].0.contains("after="),
+        "{}",
+        seen[0].0
+    );
+    assert!(seen[1].0.contains("after=vm1"), "{}", seen[1].0);
+}
+
+#[tokio::test]
+async fn vmdisk_delete_group_sends_confirm() {
+    let data = serde_json::json!({"items": [{"name": "@group/vm1/mem", "id": "3", "version": "5", "fixed": true, "createdAt": 0, "creatorFork": 0}], "next": "0"});
+    let (base_url, handle) = fixture_server(data, 1);
+    let c = client(base_url);
+
+    let req = DeleteVmDiskGroupRequest::new("vm1", true);
+    let page = c
+        .vm_disks
+        .delete_group(7, "main", &req)
+        .await
+        .expect("delete group");
+    assert_eq!(page.items[0].name, "@group/vm1/mem");
+
+    let seen = handle.join().expect("server thread");
+    assert!(
+        seen[0]
+            .0
+            .starts_with(&format!("POST {BASE}/groups/delete ")),
+        "{}",
+        seen[0].0
+    );
+    let body: serde_json::Value = serde_json::from_str(&seen[0].1).expect("delete body");
+    assert_eq!(body, serde_json::json!({"name": "vm1", "confirm": true}));
+}
+
+#[tokio::test]
+async fn vmdisk_get_checkpoint() {
+    let data = serde_json::json!({"compat": "", "durability": "two_copies", "version": BIG_ID, "disk": "2", "bytes": "100", "plainBytes": "0", "parts": 1, "fullyDurable": false});
+    let (base_url, handle) = fixture_server(data, 1);
+    let c = client(base_url);
+
+    let cp = c
+        .vm_disks
+        .get_checkpoint(7, "main", BIG_ID)
+        .await
+        .expect("checkpoint");
+    assert_eq!(cp.version, BIG_ID);
+    assert!(!cp.fully_durable);
+
+    let seen = handle.join().expect("server thread");
+    assert!(
+        seen[0]
+            .0
+            .starts_with(&format!("GET {BASE}/versions/{BIG_ID}/checkpoint ")),
+        "{}",
+        seen[0].0
     );
 }
 

@@ -974,6 +974,21 @@ pub struct VmDisk {
 }
 ```
 
+### `VmDiskCheckpoint`
+
+```rust
+pub struct VmDiskCheckpoint {
+    pub compat: String,
+    pub durability: String,
+    pub version: String,
+    pub disk: String,
+    pub bytes: String,
+    pub plain_bytes: String,
+    pub parts: i64,
+    pub fully_durable: bool,
+}
+```
+
 ### `VmDiskClone`
 
 ```rust
@@ -999,6 +1014,41 @@ pub struct VmDiskClonePage {
 pub struct VmDiskCount {
     pub name: String,
     pub count: i64,
+}
+```
+
+### `VmDiskGroup`
+
+```rust
+pub struct VmDiskGroup {
+    pub name: String,
+    pub endpoints: Vec<VmDiskGroupEndpoint>,
+    pub complete: bool,
+    pub restoring: bool,
+}
+```
+
+### `VmDiskGroupEndpoint`
+
+```rust
+pub struct VmDiskGroupEndpoint {
+    pub endpoint: String,
+    pub r#ref: String,
+    pub durability: String,
+    pub version: String,
+    pub disk: String,
+    pub creator_fork: i64,
+    pub memory: bool,
+}
+```
+
+### `VmDiskGroupPage`
+
+```rust
+pub struct VmDiskGroupPage {
+    pub next: String,
+    pub items: Vec<VmDiskGroup>,
+    pub truncated: bool,
 }
 ```
 
@@ -2538,6 +2588,12 @@ pub async fn get_version(&self, volume_id: i64, fork_name: &str, version_id: &st
 pub async fn list_children(&self, volume_id: i64, fork_name: &str, version_id: &str, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskVersionPage, Error>
 ```
 
+#### `get_checkpoint` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/checkpoint
+
+```rust
+pub async fn get_checkpoint(&self, volume_id: i64, fork_name: &str, version_id: &str) -> Result<VmDiskCheckpoint, Error>
+```
+
 #### `clone_version` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/clone
 
 ```rust
@@ -2614,6 +2670,28 @@ Request body:
 pub struct DeleteVmDiskRefRequest {
     pub name: String,
     pub expect_version_id: Option<String>,
+    pub op_key: Option<String>,
+}
+```
+
+#### `list_groups` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/groups
+
+```rust
+pub async fn list_groups(&self, volume_id: i64, fork_name: &str, after: Option<&str>, limit: Option<i64>) -> Result<VmDiskGroupPage, Error>
+```
+
+#### `delete_group` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/groups/delete
+
+```rust
+pub async fn delete_group(&self, volume_id: i64, fork_name: &str, req: &DeleteVmDiskGroupRequest) -> Result<VmDiskRefPage, Error>
+```
+
+Request body:
+
+```rust
+pub struct DeleteVmDiskGroupRequest {
+    pub name: String,
+    pub confirm: bool,
     pub op_key: Option<String>,
 }
 ```

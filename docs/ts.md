@@ -921,6 +921,21 @@ interface VmDisk {
 }
 ```
 
+### `VmDiskCheckpoint`
+
+```typescript
+interface VmDiskCheckpoint {
+  compat: string;
+  durability: string;
+  version: string;
+  disk: string;
+  bytes: string;
+  plainBytes: string;
+  parts: number;
+  fullyDurable: boolean;
+}
+```
+
 ### `VmDiskClone`
 
 ```typescript
@@ -946,6 +961,41 @@ interface VmDiskClonePage {
 interface VmDiskCount {
   name: string;
   count: number;
+}
+```
+
+### `VmDiskGroup`
+
+```typescript
+interface VmDiskGroup {
+  name: string;
+  endpoints: VmDiskGroupEndpoint[];
+  complete: boolean;
+  restoring: boolean;
+}
+```
+
+### `VmDiskGroupEndpoint`
+
+```typescript
+interface VmDiskGroupEndpoint {
+  endpoint: string;
+  ref: string;
+  durability: string;
+  version: string;
+  disk: string;
+  creatorFork: number;
+  memory: boolean;
+}
+```
+
+### `VmDiskGroupPage`
+
+```typescript
+interface VmDiskGroupPage {
+  next: string;
+  items: VmDiskGroup[];
+  truncated: boolean;
 }
 ```
 
@@ -2382,6 +2432,12 @@ Query params:
 }
 ```
 
+#### `getCheckpoint` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/checkpoint
+
+```typescript
+client.vmDisks.getCheckpoint(volumeId: number, forkName: string, versionId: string, signal?: AbortSignal): Promise<VmDiskCheckpoint>;
+```
+
 #### `cloneVersion` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/versions/:versionId/clone
 
 ```typescript
@@ -2477,6 +2533,37 @@ Request body:
 {
   name: string;
   expectVersionId?: string;
+  opKey?: string;
+}
+```
+
+#### `listGroups` - GET /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/groups
+
+```typescript
+client.vmDisks.listGroups(volumeId: number, forkName: string, after?: string, limit?: number, signal?: AbortSignal): Promise<VmDiskGroupPage>;
+```
+
+Query params:
+
+```typescript
+{
+  after?: string;
+  limit?: number;
+}
+```
+
+#### `deleteGroup` - POST /api/v1/volumes/:volumeId/forks/:forkName/vmdisk/groups/delete
+
+```typescript
+client.vmDisks.deleteGroup(volumeId: number, forkName: string, req: DeleteVmDiskGroupRequest, signal?: AbortSignal): Promise<VmDiskRefPage>;
+```
+
+Request body:
+
+```typescript
+{
+  name: string;
+  confirm: boolean;
   opKey?: string;
 }
 ```
