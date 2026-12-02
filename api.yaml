@@ -990,8 +990,9 @@ types:
   # The memory checkpoint of one version. bytes is the stored size of the parts
   # and plainBytes the decoded size ("0" when not known). durability is the
   # class that the seal reported (see VmDiskGroupEndpoint). fullyDurable is true
-  # when the class is floored: the checkpoint is in the object store. compat is
-  # the compat label, "" for none.
+  # when the background floor check confirmed every part of the checkpoint in
+  # the object store, whatever the seal class. compat is the compat label, ""
+  # for none.
   VmDiskCheckpoint:
     - "compat: string"
     - "durability: string"
