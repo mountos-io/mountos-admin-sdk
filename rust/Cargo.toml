@@ -18,7 +18,7 @@ categories = ["api-bindings", "filesystem"]
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-ed25519-dalek = "2"
+ed25519-dalek = "3"
 base64 = "0.22"
 sha2 = "0.10"
 hmac = "0.12"
