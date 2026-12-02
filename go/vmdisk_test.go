@@ -262,3 +262,72 @@ func TestVmDiskGrowDiskRefusals(t *testing.T) {
 		t.Error("IsDiskAttached accepted a nil or a plain error")
 	}
 }
+
+func TestVmDiskListGroupsJoinsRefsByGroup(t *testing.T) {
+	var got []vmdiskRequest
+	pages := []string{
+		`{"items":[{"name":"@group/b/vm1","id":"1"},{"name":"@group/a/vm1","id":"2"},{"name":"@group/bad","id":"3"}],"next":"3"}`,
+		`{"items":[{"name":"@group/a/vm2","id":"4"},{"name":"other","id":"5"}],"next":"0"}`,
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = append(got, vmdiskRequest{method: r.Method, path: r.URL.Path, query: r.URL.Query()})
+		w.Header().Set("Content-Type", "application/json")
+		page := pages[len(pages)-1]
+		if len(got) <= len(pages) {
+			page = pages[len(got)-1]
+		}
+		if len(got) > len(pages)+2 {
+			page = `{"items":[],"next":"0"}`
+		}
+		_, _ = w.Write([]byte(`{"status":"success","message":"ok","data":` + page + `}`))
+	}))
+	t.Cleanup(srv.Close)
+	c := newTestClient(t, srv.URL)
+
+	groups, err := c.VmDisks.ListGroups(context.Background(), 7, "main")
+	if err != nil {
+		t.Fatalf("ListGroups: %v", err)
+	}
+	if len(got) != 2 {
+		t.Fatalf("requests = %d, want 2", len(got))
+	}
+	if got[0].path != vmdiskBase+"/refs" || got[0].query.Get("prefix") != "@group/" {
+		t.Errorf("request 1 = %s prefix %q", got[0].path, got[0].query.Get("prefix"))
+	}
+	if _, has := got[0].query["after"]; has {
+		t.Errorf("page 1 sent after %q, want none", got[0].query["after"])
+	}
+	if a := got[1].query.Get("after"); a != "3" {
+		t.Errorf("page 2 after = %q, want 3", a)
+	}
+	if len(groups) != 2 || groups[0].Name != "a" || groups[1].Name != "b" {
+		t.Fatalf("groups = %+v, want a then b", groups)
+	}
+	if len(groups[0].Endpoints) != 2 || groups[0].Endpoints[0].Endpoint != "vm1" || groups[0].Endpoints[1].Endpoint != "vm2" {
+		t.Errorf("group a endpoints = %+v, want vm1 and vm2 joined across pages", groups[0].Endpoints)
+	}
+	if len(groups[1].Endpoints) != 1 || groups[1].Endpoints[0].Ref.ID != "1" {
+		t.Errorf("group b endpoints = %+v", groups[1].Endpoints)
+	}
+}
+
+func TestVmDiskListGroupsStopsOnStuckCursor(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		next := "5"
+		if calls > 5 {
+			next = "0"
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"success","message":"ok","data":{"items":[],"next":"` + next + `"}}`))
+	}))
+	t.Cleanup(srv.Close)
+	c := newTestClient(t, srv.URL)
+	if _, err := c.VmDisks.ListGroups(context.Background(), 7, "main"); err != nil {
+		t.Fatalf("ListGroups: %v", err)
+	}
+	if calls > 3 {
+		t.Errorf("calls = %d, a cursor that does not advance must end the loop", calls)
+	}
+}
