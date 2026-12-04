@@ -140,7 +140,7 @@ fn parse_private_key(text: &str) -> Result<KeyPair, Error> {
                 "unknown private key tag, expected {MLDSA44_PREFIX:?}"
             ))
         })?;
-        // The decode error names the offending byte, so it is not echoed.
+        // The decode error can show a byte of the key, so it is not returned.
         let seed = STANDARD.decode(rest).map_err(|_| {
             Error::Key("invalid ML-DSA-44 private key: not canonical base64".into())
         })?;
