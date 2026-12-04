@@ -26,7 +26,7 @@ test('assertSafeIntegers does not flag ordinary floats', () => {
 })
 
 function fakePrivateKey(): string {
-  return Buffer.from(new Uint8Array(32).fill(7)).toString('base64')
+  return `mldsa44:${Buffer.from(new Uint8Array(32).fill(7)).toString('base64')}`
 }
 
 test('a real response carrying an unsafe int64 rejects loudly instead of returning a corrupted value', async () => {

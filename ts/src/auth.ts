@@ -1,4 +1,3 @@
-import { importPKCS8, exportJWK } from 'jose'
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
 
 const TOKEN_TTL = 3600
@@ -6,7 +5,7 @@ const REFRESH_MARGIN = 300
 const CLOCK_SKEW_LEEWAY = 5
 
 // Text form of an ML-DSA-44 private key: this prefix, then the standard base64
-// of the 32-byte seed. Untagged text is the deprecated Ed25519 form.
+// of the 32-byte seed. Any other key text is refused.
 const MLDSA44_PREFIX = 'mldsa44:'
 const MLDSA44_SEED_SIZE = 32
 
@@ -27,33 +26,6 @@ function base64UrlEncode(bytes: Uint8Array): string {
   return encodeBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-function decodeBase64Url(b64url: string): Uint8Array {
-  const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/') + '=='.slice(0, (4 - b64url.length % 4) % 4)
-  return decodeBase64(b64)
-}
-
-function ed25519SeedFrom(raw: Uint8Array): Uint8Array {
-  if (raw.length === 32) return raw
-  if (raw.length === 64) return raw.subarray(0, 32)
-  throw new Error(`invalid Ed25519 private key length: expected 32 or 64 bytes, got ${raw.length}`)
-}
-
-function ed25519Pkcs8PemFromSeed(seed: Uint8Array): string {
-  const pkcs8Prefix = new Uint8Array([
-    0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-    0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
-  ])
-
-  const der = new Uint8Array(pkcs8Prefix.length + seed.length)
-  der.set(pkcs8Prefix)
-  der.set(seed, pkcs8Prefix.length)
-
-  const b64 = encodeBase64(der)
-  const wrapped = b64.match(/.{1,64}/g)?.join('\n') ?? b64
-
-  return `-----BEGIN PRIVATE KEY-----\n${wrapped}\n-----END PRIVATE KEY-----`
-}
-
 // hex(sha256(public key)[:16]), used as the JWT kid and kfp.
 async function fingerprint(pub: Uint8Array): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', pub as ArrayBufferView<ArrayBuffer>))
@@ -61,7 +33,7 @@ async function fingerprint(pub: Uint8Array): Promise<string> {
 }
 
 interface SigningKey {
-  alg: 'ML-DSA-44' | 'EdDSA'
+  alg: 'ML-DSA-44'
   kfp: string
   sign(signingInput: string): Promise<string>
 }
@@ -90,41 +62,13 @@ async function mldsa44Key(seedBase64: string): Promise<SigningKey> {
   }
 }
 
-// Deprecated Ed25519 key: base64 of a 32-byte seed or a 64-byte seed and public key.
-async function ed25519Key(privateKeyBase64: string): Promise<SigningKey> {
-  let raw: Uint8Array
-  try {
-    raw = decodeBase64(privateKeyBase64)
-  } catch (e) {
-    throw new Error('invalid private key: not valid base64', { cause: e })
-  }
-  if (raw.length !== 32 && raw.length !== 64) {
-    throw new Error(`private key must be tagged "${MLDSA44_PREFIX}" or be an Ed25519 key of 32 or 64 bytes, got ${raw.length} bytes`)
-  }
-  const key = await importPKCS8(ed25519Pkcs8PemFromSeed(ed25519SeedFrom(raw)), 'EdDSA', { extractable: true })
-  const jwk = await exportJWK(key)
-  const kfp = await fingerprint(decodeBase64Url(jwk.x!))
-  return {
-    alg: 'EdDSA',
-    kfp,
-    sign: async (signingInput: string) => base64UrlEncode(
-      new Uint8Array(await crypto.subtle.sign('Ed25519', key, new TextEncoder().encode(signingInput))),
-    ),
-  }
-}
-
-// Parses the private key text. A key tagged "mldsa44:" is an ML-DSA-44 seed.
+// Parses the private key text. Only a key tagged "mldsa44:" (an ML-DSA-44 seed) is accepted.
 export async function parsePrivateKey(text: string): Promise<SigningKey> {
   const privateKey = text.trim()
-  const colon = privateKey.indexOf(':')
-  if (colon >= 0) {
-    const tag = privateKey.slice(0, colon + 1)
-    if (tag !== MLDSA44_PREFIX) {
-      throw new Error(`unknown private key tag, expected "${MLDSA44_PREFIX}"`)
-    }
-    return mldsa44Key(privateKey.slice(MLDSA44_PREFIX.length))
+  if (!privateKey.startsWith(MLDSA44_PREFIX)) {
+    throw new Error(`private key must start with "${MLDSA44_PREFIX}" followed by the base64 of a 32-byte ML-DSA-44 seed`)
   }
-  return ed25519Key(privateKey)
+  return mldsa44Key(privateKey.slice(MLDSA44_PREFIX.length))
 }
 
 export class TokenSigner {

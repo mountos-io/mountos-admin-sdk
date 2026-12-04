@@ -1,5 +1,4 @@
-//! ML-DSA-44 (FIPS 204) JWT signing with local token caching. The deprecated
-//! untagged Ed25519 key form still signs with EdDSA.
+//! ML-DSA-44 (FIPS 204) JWT signing with local token caching.
 //!
 //! Mirrors the Go and TypeScript SDKs: tokens carry `sub=mountos:provider`,
 //! `aud=mountos/appserv`, `scope=service`, and `kfp = hex(sha256(pubkey)[:16])`
@@ -11,7 +10,6 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
-use ed25519_dalek::{Signer, SigningKey as Ed25519SigningKey};
 use ml_dsa::{B32, Keypair, MlDsa44, SigningKey as MlDsaSigningKey};
 use sha2::{Digest, Sha256};
 
@@ -22,41 +20,29 @@ const REFRESH_MARGIN: i64 = 300;
 const CLOCK_SKEW_LEEWAY: i64 = 5;
 
 /// Text form of an ML-DSA-44 private key: this prefix, then the standard
-/// base64 of the 32-byte seed. Untagged text is the deprecated Ed25519 form.
+/// base64 of the 32-byte seed. Any other key text is refused.
 const MLDSA44_PREFIX: &str = "mldsa44:";
 const MLDSA44_SEED_SIZE: usize = 32;
 
-enum KeyPair {
-    MlDsa44(Box<MlDsaSigningKey<MlDsa44>>),
-    Ed25519(Box<Ed25519SigningKey>),
-}
+struct KeyPair(Box<MlDsaSigningKey<MlDsa44>>);
 
 impl KeyPair {
     fn alg(&self) -> &'static str {
-        match self {
-            KeyPair::MlDsa44(_) => "ML-DSA-44",
-            KeyPair::Ed25519(_) => "EdDSA",
-        }
+        "ML-DSA-44"
     }
 
     fn public_key_bytes(&self) -> Vec<u8> {
-        match self {
-            KeyPair::MlDsa44(k) => k.verifying_key().encode().as_slice().to_vec(),
-            KeyPair::Ed25519(k) => k.verifying_key().as_bytes().to_vec(),
-        }
+        self.0.verifying_key().encode().as_slice().to_vec()
     }
 
     /// Signs `msg`. ML-DSA-44 uses an empty context and no hedged randomness,
     /// so the signature is deterministic.
     fn sign(&self, msg: &[u8]) -> Result<Vec<u8>, Error> {
-        match self {
-            KeyPair::MlDsa44(k) => k
-                .expanded_key()
-                .sign_deterministic(msg, &[])
-                .map(|sig| sig.encode().as_slice().to_vec())
-                .map_err(|e| Error::Key(format!("ML-DSA-44 signing failed: {e}"))),
-            KeyPair::Ed25519(k) => Ok(k.sign(msg).to_bytes().to_vec()),
-        }
+        self.0
+            .expanded_key()
+            .sign_deterministic(msg, &[])
+            .map(|sig| sig.encode().as_slice().to_vec())
+            .map_err(|e| Error::Key(format!("ML-DSA-44 signing failed: {e}")))
     }
 }
 
@@ -129,46 +115,28 @@ impl TokenCache {
     }
 }
 
-/// Parses the private key text. A key tagged `mldsa44:` is an ML-DSA-44 seed.
-/// Untagged text is the deprecated Ed25519 form: base64 of a 32-byte seed or a
-/// 64-byte seed and public key.
+/// Parses the private key text. Only a key tagged `mldsa44:` (an ML-DSA-44
+/// seed) is accepted. Untagged text is refused.
 fn parse_private_key(text: &str) -> Result<KeyPair, Error> {
-    let text = text.trim();
-    if text.contains(':') {
-        let rest = text.strip_prefix(MLDSA44_PREFIX).ok_or_else(|| {
-            Error::Key(format!(
-                "unknown private key tag, expected {MLDSA44_PREFIX:?}"
-            ))
-        })?;
-        // The decode error can show a byte of the key, so it is not returned.
-        let seed = STANDARD.decode(rest).map_err(|_| {
-            Error::Key("invalid ML-DSA-44 private key: not canonical base64".into())
-        })?;
-        if seed.len() != MLDSA44_SEED_SIZE {
-            return Err(Error::Key(format!(
-                "ML-DSA-44 private key seed must be {MLDSA44_SEED_SIZE} bytes, got {}",
-                seed.len()
-            )));
-        }
-        let xi = B32::try_from(seed.as_slice())
-            .map_err(|_| Error::Key("invalid ML-DSA-44 seed length".into()))?;
-        return Ok(KeyPair::MlDsa44(Box::new(
-            MlDsaSigningKey::<MlDsa44>::from_seed(&xi),
+    let rest = text.trim().strip_prefix(MLDSA44_PREFIX).ok_or_else(|| {
+        Error::Key(format!(
+            "private key must start with {MLDSA44_PREFIX:?} followed by the base64 of a 32-byte ML-DSA-44 seed"
+        ))
+    })?;
+    // The decode error can show a byte of the key, so it is not returned.
+    let seed = STANDARD
+        .decode(rest)
+        .map_err(|_| Error::Key("invalid ML-DSA-44 private key: not canonical base64".into()))?;
+    if seed.len() != MLDSA44_SEED_SIZE {
+        return Err(Error::Key(format!(
+            "ML-DSA-44 private key seed must be {MLDSA44_SEED_SIZE} bytes, got {}",
+            seed.len()
         )));
     }
-    let raw = STANDARD
-        .decode(text)
-        .map_err(|_| Error::Key("invalid private key: not valid base64".into()))?;
-    let seed: [u8; 32] = match raw.len() {
-        32 | 64 => raw[..32].try_into().expect("slice of 32 bytes"),
-        n => {
-            return Err(Error::Key(format!(
-                "private key must be tagged {MLDSA44_PREFIX:?} or be an Ed25519 key of 32 or 64 bytes, got {n} bytes"
-            )));
-        }
-    };
-    Ok(KeyPair::Ed25519(Box::new(Ed25519SigningKey::from_bytes(
-        &seed,
+    let xi = B32::try_from(seed.as_slice())
+        .map_err(|_| Error::Key("invalid ML-DSA-44 seed length".into()))?;
+    Ok(KeyPair(Box::new(MlDsaSigningKey::<MlDsa44>::from_seed(
+        &xi,
     ))))
 }
 
@@ -218,12 +186,6 @@ mod tests {
     }
 
     #[test]
-    fn untagged_ed25519_key_signs_with_eddsa() {
-        let key = parse_private_key(&STANDARD.encode([7u8; 32])).expect("parse key");
-        assert_eq!(key.alg(), "EdDSA");
-    }
-
-    #[test]
     fn bad_key_text_fails_with_clear_error() {
         let b64 = |n: usize| STANDARD.encode(vec![0u8; n]);
         let err = |text: String| match parse_private_key(&text) {
@@ -232,10 +194,12 @@ mod tests {
         };
         assert!(err(format!("mldsa44:{}", b64(31))).contains("must be 32 bytes, got 31"));
         assert!(err(format!("mldsa44:{}", b64(64))).contains("must be 32 bytes, got 64"));
-        assert!(err(format!("mldsa65:{}", b64(32))).contains("unknown private key tag"));
+        assert!(err(format!("mldsa65:{}", b64(32))).contains("must start with"));
         assert!(
             err(format!("mldsa44:{}", b64(32).trim_end_matches('='))).contains("not canonical")
         );
-        assert!(err(b64(31)).contains("got 31 bytes"));
+        for n in [31, 32, 64] {
+            assert!(err(b64(n)).contains("must start with"));
+        }
     }
 }

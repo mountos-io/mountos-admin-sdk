@@ -115,7 +115,11 @@ fn test_client(base_url: String) -> Client {
     // Fixed 32-byte seed: structurally valid key material, no
     // randomness needed for a fixture test.
     let seed = [7u8; 32];
-    Client::new(Config::new(base_url, STANDARD.encode(seed))).expect("new client")
+    Client::new(Config::new(
+        base_url,
+        format!("mldsa44:{}", STANDARD.encode(seed)),
+    ))
+    .expect("new client")
 }
 
 #[tokio::test]

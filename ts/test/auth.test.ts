@@ -38,17 +38,11 @@ test('minted token header says ML-DSA-44 and kid is the kfp', async () => {
   assert.ok(ml_dsa44.verify(Buffer.from(s, 'base64url'), new TextEncoder().encode(`${h}.${p}`), publicKey))
 })
 
-test('deprecated untagged Ed25519 key still signs with EdDSA', async () => {
-  const token = await new TokenSigner(Buffer.alloc(32, 7).toString('base64')).getToken()
-  const header = decodePart(token.split('.')[0])
-  assert.equal(header.alg, 'EdDSA')
-})
-
 test('bad key text fails with a clear error', async () => {
   const b64 = (n: number) => Buffer.alloc(n).toString('base64')
   await assert.rejects(parsePrivateKey(`mldsa44:${b64(31)}`), /seed must be 32 bytes, got 31/)
   await assert.rejects(parsePrivateKey(`mldsa44:${b64(64)}`), /seed must be 32 bytes, got 64/)
-  await assert.rejects(parsePrivateKey(`mldsa65:${b64(32)}`), /unknown private key tag/)
+  await assert.rejects(parsePrivateKey(`mldsa65:${b64(32)}`), /must start with/)
   await assert.rejects(parsePrivateKey(`mldsa44:${b64(32).replace(/=+$/, '')}`), /not canonical/)
-  await assert.rejects(parsePrivateKey(b64(31)), /got 31 bytes/)
+  for (const n of [31, 32, 64]) await assert.rejects(parsePrivateKey(b64(n)), /must start with/)
 })

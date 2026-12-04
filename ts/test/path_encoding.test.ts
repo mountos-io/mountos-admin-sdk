@@ -28,7 +28,7 @@ test('string path params are URL-encoded on the wire', async () => {
   await new Promise<void>(resolve => server.listen(0, resolve))
   const { port } = server.address() as AddressInfo
 
-  const privateKey = Buffer.from(new Uint8Array(32).fill(7)).toString('base64')
+  const privateKey = `mldsa44:${Buffer.from(new Uint8Array(32).fill(7)).toString('base64')}`
   const client = createServerClient({ baseUrl: `http://127.0.0.1:${port}`, privateKey })
 
   try {

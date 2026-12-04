@@ -1,7 +1,6 @@
 package sdk
 
 import (
-	"crypto/ed25519"
 	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/sha256"
@@ -22,7 +21,6 @@ const (
 
 const (
 	algMLDSA44 = "ML-DSA-44"
-	algEdDSA   = "EdDSA"
 
 	// mldsa44Prefix tags the text form of an ML-DSA-44 private key: the prefix
 	// followed by the standard base64 of the 32-byte seed.
@@ -38,18 +36,15 @@ type tokenCache struct {
 	mu     sync.Mutex
 }
 
-// newTokenCache parses the private key text. A key tagged "mldsa44:" is an
-// ML-DSA-44 seed. Untagged text is the deprecated Ed25519 form.
+// newTokenCache parses the private key text. Only a key tagged "mldsa44:"
+// (an ML-DSA-44 seed) is accepted. Untagged text is refused.
 func newTokenCache(privateKey string) (*tokenCache, error) {
 	privateKey = strings.TrimSpace(privateKey)
-	if strings.Contains(privateKey, ":") {
-		seed, ok := strings.CutPrefix(privateKey, mldsa44Prefix)
-		if !ok {
-			return nil, fmt.Errorf("mountos: unknown private key tag, expected %q", mldsa44Prefix)
-		}
-		return newMLDSA44Cache(seed)
+	seed, ok := strings.CutPrefix(privateKey, mldsa44Prefix)
+	if !ok {
+		return nil, fmt.Errorf("mountos: private key must start with %q followed by the base64 of a 32-byte ML-DSA-44 seed", mldsa44Prefix)
 	}
-	return newEd25519Cache(privateKey)
+	return newMLDSA44Cache(seed)
 }
 
 func newMLDSA44Cache(seedBase64 string) (*tokenCache, error) {
@@ -72,31 +67,6 @@ func newMLDSA44Cache(seedBase64 string) (*tokenCache, error) {
 		kfp: fingerprint(k.PublicKey().Bytes()),
 		sign: func(msg []byte) ([]byte, error) {
 			return k.SignDeterministic(msg, nil)
-		},
-	}, nil
-}
-
-// newEd25519Cache accepts the deprecated Ed25519 key: base64 of a 32-byte
-// seed or a 64-byte seed and public key.
-func newEd25519Cache(privateKeyBase64 string) (*tokenCache, error) {
-	raw, err := base64.StdEncoding.DecodeString(privateKeyBase64)
-	if err != nil {
-		return nil, fmt.Errorf("mountos: invalid private key: %w", err)
-	}
-	var k ed25519.PrivateKey
-	switch len(raw) {
-	case ed25519.SeedSize:
-		k = ed25519.NewKeyFromSeed(raw)
-	case ed25519.PrivateKeySize:
-		k = ed25519.PrivateKey(raw)
-	default:
-		return nil, fmt.Errorf("mountos: private key must be tagged %q or be an Ed25519 key of %d or %d bytes, got %d bytes", mldsa44Prefix, ed25519.SeedSize, ed25519.PrivateKeySize, len(raw))
-	}
-	return &tokenCache{
-		alg: algEdDSA,
-		kfp: fingerprint(k.Public().(ed25519.PublicKey)),
-		sign: func(msg []byte) ([]byte, error) {
-			return ed25519.Sign(k, msg), nil
 		},
 	}, nil
 }

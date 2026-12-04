@@ -9,7 +9,6 @@ package sdk_test
 
 import (
 	"context"
-	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
@@ -56,11 +55,7 @@ func newFixtureServer(t *testing.T, responses map[string]any) (*fixtureServer, *
 
 func newTestClient(t *testing.T, baseURL string) *sdk.Client {
 	t.Helper()
-	_, priv, err := ed25519.GenerateKey(nil)
-	if err != nil {
-		t.Fatalf("generate test key: %v", err)
-	}
-	c, err := sdk.NewClient(sdk.Config{BaseURL: baseURL, PrivateKey: base64.StdEncoding.EncodeToString(priv.Seed())})
+	c, err := sdk.NewClient(sdk.Config{BaseURL: baseURL, PrivateKey: "mldsa44:" + base64.StdEncoding.EncodeToString(make([]byte, 32))})
 	if err != nil {
 		t.Fatalf("new client: %v", err)
 	}

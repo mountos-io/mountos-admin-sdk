@@ -56,7 +56,11 @@ fn fixture_server(
 }
 
 fn client(base_url: String) -> Client {
-    Client::new(Config::new(base_url, STANDARD.encode([7u8; 32]))).expect("new client")
+    Client::new(Config::new(
+        base_url,
+        format!("mldsa44:{}", STANDARD.encode([7u8; 32])),
+    ))
+    .expect("new client")
 }
 
 #[tokio::test]

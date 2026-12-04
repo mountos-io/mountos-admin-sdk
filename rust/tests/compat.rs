@@ -94,7 +94,11 @@ fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 
 fn test_client(base_url: String) -> Client {
     let seed = [7u8; 32];
-    Client::new(Config::new(base_url, STANDARD.encode(seed))).expect("new client")
+    Client::new(Config::new(
+        base_url,
+        format!("mldsa44:{}", STANDARD.encode(seed)),
+    ))
+    .expect("new client")
 }
 
 #[tokio::test]

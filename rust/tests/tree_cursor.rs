@@ -56,7 +56,11 @@ fn fixture_server() -> (String, thread::JoinHandle<Vec<String>>) {
 async fn tree_list_cursor_is_an_opaque_string_round_trip() {
     let (base_url, handle) = fixture_server();
     let seed = [7u8; 32];
-    let client = Client::new(Config::new(base_url, STANDARD.encode(seed))).expect("new client");
+    let client = Client::new(Config::new(
+        base_url,
+        format!("mldsa44:{}", STANDARD.encode(seed)),
+    ))
+    .expect("new client");
 
     let first = client
         .volume_fork_trees

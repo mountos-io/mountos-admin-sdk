@@ -85,17 +85,6 @@ func TestMLDSA44TokenHeaderAndSignature(t *testing.T) {
 	}
 }
 
-func TestEd25519KeyStillSigns(t *testing.T) {
-	seed := base64.StdEncoding.EncodeToString(make([]byte, 32))
-	tc, err := newTokenCache(seed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if tc.alg != "EdDSA" {
-		t.Fatalf("alg = %s", tc.alg)
-	}
-}
-
 func TestPrivateKeyErrors(t *testing.T) {
 	short := base64.StdEncoding.EncodeToString(make([]byte, 31))
 	cases := []struct{ name, key, want string }{
@@ -104,8 +93,10 @@ func TestPrivateKeyErrors(t *testing.T) {
 		{"bad base64", "mldsa44:!!!", "invalid ML-DSA-44 private key"},
 		{"unpadded", "mldsa44:" + strings.TrimRight(base64.StdEncoding.EncodeToString(make([]byte, 32)), "="), "invalid ML-DSA-44 private key"},
 		{"trailing bits", "mldsa44:" + strings.Repeat("A", 42) + "B=", "not canonical"},
-		{"bad tag", "mldsa65:" + short, "unknown private key tag"},
-		{"untagged wrong length", short, "got 31 bytes"},
+		{"bad tag", "mldsa65:" + short, "must start with"},
+		{"untagged wrong length", short, "must start with"},
+		{"untagged ed25519 seed", base64.StdEncoding.EncodeToString(make([]byte, 32)), "must start with"},
+		{"untagged ed25519 key", base64.StdEncoding.EncodeToString(make([]byte, 64)), "must start with"},
 	}
 	for _, c := range cases {
 		_, err := newTokenCache(c.key)
