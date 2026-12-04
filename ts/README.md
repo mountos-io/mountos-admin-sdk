@@ -1,6 +1,6 @@
 # @mountos-io/admin-sdk
 
-TypeScript SDK for [mountOS](https://mountos.io), a cross-platform, forkable, time-traveling distributed filesystem over object storage. Automate accounts, users, volumes, forks, quotas, and audit logs. ESM-only, Node 18+/Bun/Deno.
+TypeScript SDK for [mountOS](https://mountos.io), a cross-platform, forkable, time-traveling distributed filesystem over object storage. Automate accounts, users, volumes, forks, quotas, and audit logs. ESM-only, Node 20.19+/Bun/Deno.
 
 ## Install
 
@@ -19,7 +19,7 @@ import { createServerClient } from "@mountos-io/admin-sdk";
 
 const client = createServerClient({
   baseUrl: "https://appserv.example.com",
-  privateKey: "base64-encoded-ed25519-key", // 32-byte seed or 64-byte seed+pubkey
+  privateKey: "mldsa44:<base64 seed>", // "mldsa44:" + base64 of the 32-byte seed
 });
 
 // Accounts
@@ -126,9 +126,7 @@ try {
 
 ## Auth
 
-The `privateKey` accepts a base64-encoded Ed25519 key in either format:
-- **32 bytes** (seed only) - standard format, e.g. from `openssl genpkey`
-- **64 bytes** (seed + public key concatenated) - Go's `ed25519.PrivateKey` format
+The `privateKey` is an ML-DSA-44 (FIPS 204) key in text form: `mldsa44:` followed by the standard base64 of the 32-byte seed. The public key is 1312 bytes (1752 base64 characters). Tokens carry the header `{"alg":"ML-DSA-44","typ":"JWT","kid":"<kfp>"}` and a 2420-byte signature.
 
 JWT tokens are auto-generated and cached for ~55 minutes (1h TTL with 5min refresh margin).
 

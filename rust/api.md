@@ -1,7 +1,7 @@
 # mountOS Admin API Reference
 
 Base path: `/api/v1`
-Auth: `Authorization: Bearer <JWT>` (ED25519/EdDSA, sub=mountos:provider, aud=mountos/appserv)
+Auth: `Authorization: Bearer <JWT>` (ML-DSA-44, sub=mountos:provider, aud=mountos/appserv)
 
 ## Response Envelope
 
@@ -2230,7 +2230,7 @@ Response data: `GCWorkerEventGoalsResponse`
 ## JWT Construction
 
 ```
-Header:  { "alg": "EdDSA", "typ": "JWT" }
+Header:  { "alg": "ML-DSA-44", "typ": "JWT", "kid": "<kfp>" }
 Payload: {
   "sub": "mountos:provider",
   "aud": ["mountos/appserv"],
@@ -2239,12 +2239,12 @@ Payload: {
   "exp": unix_now + 3600,
   "jti": "<nanosecond_timestamp_string>",
   "scope": "service",
-  "kfp": "<hex(sha256(ed25519_pubkey)[:16])>"
+  "kfp": "<hex(sha256(ml_dsa_44_public_key)[:16])>"
 }
-Signature: ED25519 sign(header.payload, privateKey)
+Signature: ML-DSA-44 sign(header.payload, privateKey), base64url without padding
 ```
 
-Key format: raw 64-byte ED25519 private key, base64-encoded (standard encoding).
+Key format: "mldsa44:" followed by the standard base64 of the 32-byte ML-DSA-44 seed (FIPS 204, empty context, deterministic signature).
 
 ## PaginationMeta Type
 ```

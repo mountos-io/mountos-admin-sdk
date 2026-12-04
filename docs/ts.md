@@ -15,7 +15,7 @@ import { createServerClient } from "@mountos-io/admin-sdk";
 
 const client = createServerClient({
   baseUrl: "https://appserv.example.com",
-  privateKey: "<base64 ED25519 key>",
+  privateKey: "mldsa44:<base64 seed>",
 });
 ```
 

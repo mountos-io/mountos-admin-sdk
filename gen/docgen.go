@@ -11,8 +11,8 @@ func generateDoc(spec *Spec, outDir string) {
 
 	w.WriteString("# mountOS Admin API Reference\n\n")
 	fmt.Fprintf(&w, "Base path: `%s`\n", spec.BasePath)
-	fmt.Fprintf(&w, "Auth: `Authorization: Bearer <JWT>` (%s/%s, sub=%s, aud=%s)\n\n",
-		"ED25519", spec.JWT.Algorithm, spec.JWT.Subject, spec.JWT.Audience)
+	fmt.Fprintf(&w, "Auth: `Authorization: Bearer <JWT>` (%s, sub=%s, aud=%s)\n\n",
+		spec.JWT.Algorithm, spec.JWT.Subject, spec.JWT.Audience)
 
 	// Response Envelope
 	w.WriteString("## Response Envelope\n\n")
@@ -184,7 +184,7 @@ func generateDoc(spec *Spec, outDir string) {
 	// JWT Construction
 	w.WriteString("\n## JWT Construction\n\n")
 	w.WriteString("```\n")
-	w.WriteString("Header:  { \"alg\": \"" + spec.JWT.Algorithm + "\", \"typ\": \"JWT\" }\n")
+	w.WriteString("Header:  { \"alg\": \"" + spec.JWT.Algorithm + "\", \"typ\": \"JWT\", \"kid\": \"<kfp>\" }\n")
 	w.WriteString("Payload: {\n")
 	fmt.Fprintf(&w, "  \"sub\": \"%s\",\n", spec.JWT.Subject)
 	fmt.Fprintf(&w, "  \"aud\": [\"%s\"],\n", spec.JWT.Audience)
@@ -197,7 +197,7 @@ func generateDoc(spec *Spec, outDir string) {
 		fmt.Fprintf(&w, "  \"kfp\": \"<%s>\"\n", kfp)
 	}
 	w.WriteString("}\n")
-	w.WriteString("Signature: ED25519 sign(header.payload, privateKey)\n")
+	w.WriteString("Signature: " + spec.JWT.Algorithm + " sign(header.payload, privateKey), base64url without padding\n")
 	w.WriteString("```\n\n")
 	fmt.Fprintf(&w, "Key format: %s.\n\n", spec.JWT.KeyFormat)
 

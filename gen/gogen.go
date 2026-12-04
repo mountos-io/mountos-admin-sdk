@@ -224,7 +224,7 @@ func generateGoTypes(spec *Spec, outDir string) {
 	w.WriteString("type Config struct {\n")
 	w.WriteString(goStructGuard)
 	w.WriteString("\tBaseURL          string\n")
-	w.WriteString("\tPrivateKey       string         // base64-encoded ED25519 key: 32-byte seed or 64-byte seed+pubkey\n")
+	w.WriteString("\tPrivateKey       string         // mldsa44:<base64 of the 32-byte ML-DSA-44 seed>\n")
 	w.WriteString("\tDashboardUser    *DashboardUser // optional dashboard operator context\n")
 	w.WriteString("\tDashboardHMACKey string         // dashboard-user header HMAC secret (DASHBOARD_USER_HMAC_KEY); required when DashboardUser is set\n")
 	w.WriteString("}\n\n")

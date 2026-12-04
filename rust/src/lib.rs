@@ -1,6 +1,6 @@
 //! Rust SDK for the mountOS provider API.
 //!
-//! Wraps the appserv provider API (`/api/v1/*`) with ED25519 JWT authentication.
+//! Wraps the appserv provider API (`/api/v1/*`) with ML-DSA-44 JWT authentication.
 //! Construct a [`Client`] from a [`Config`] and call typed methods grouped by
 //! resource, e.g. `client.accounts.list(..)`.
 //!
@@ -10,7 +10,7 @@
 //! # async fn run() -> Result<(), mountos_admin_sdk::Error> {
 //! let client = Client::new(Config::new(
 //!     "https://appserv.example.com",
-//!     "<base64 ED25519 key>",
+//!     "mldsa44:<base64 seed>",
 //! ))?;
 //!
 //! let account = client.accounts.get(1).await?;
@@ -30,8 +30,8 @@
 //! # let _ = (req, opts);
 //! ```
 //!
-//! The `private_key` is a base64-encoded ED25519 key - either a 32-byte seed or
-//! a 64-byte seed+public-key. JWT tokens are signed locally and cached for ~55
+//! The `private_key` is an ML-DSA-44 key in text form: `mldsa44:` followed by
+//! the standard base64 of the 32-byte seed. JWT tokens are signed locally and cached for ~55
 //! minutes (1h TTL with a 5-minute refresh margin).
 
 #![forbid(unsafe_code)]

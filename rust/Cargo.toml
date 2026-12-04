@@ -2,7 +2,7 @@
 name = "mountos-admin-sdk"
 version = "1.33.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.87"
 description = "Rust SDK for mountOS, a cross-platform, forkable, time-traveling distributed filesystem over object storage. Automate accounts, users, volumes, forks, quotas, and audit logs."
 repository = "https://github.com/mountos-io/mountos-admin-sdk"
 homepage = "https://mountos.io"
@@ -26,6 +26,7 @@ hex = "0.4"
 uuid = { version = "1", features = ["v4"] }
 percent-encoding = "2"
 thiserror = "2"
+ml-dsa = "0.1.2"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

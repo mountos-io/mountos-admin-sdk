@@ -2,7 +2,7 @@
 //!
 //! Set credentials via environment:
 //!   MOUNTOS_BASE_URL     (default https://appserv.example.com)
-//!   MOUNTOS_PRIVATE_KEY  base64 ED25519 provider key
+//!   MOUNTOS_PRIVATE_KEY  provider key: mldsa44:<base64 seed>
 
 use std::env;
 

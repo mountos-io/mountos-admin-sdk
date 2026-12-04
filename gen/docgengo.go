@@ -21,7 +21,7 @@ func generateDocGo(spec *Spec, outDir string) {
 	w.WriteString("import sdk \"github.com/mountos-io/mountos-admin-sdk/go\"\n\n")
 	w.WriteString("client, err := sdk.NewClient(sdk.Config{\n")
 	w.WriteString("    BaseURL:    \"https://appserv.example.com\",\n")
-	w.WriteString("    PrivateKey: \"<base64 ED25519 key>\",\n")
+	w.WriteString("    PrivateKey: \"mldsa44:<base64 seed>\",\n")
 	w.WriteString("})\n")
 	w.WriteString("```\n\n")
 	w.WriteString("Build every struct by field name. Each struct starts with a blank `_ struct{}` field, so a positional literal does not compile. A new field in a minor version never breaks a caller.\n\n")

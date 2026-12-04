@@ -24,7 +24,7 @@ import (
 func main() {
   client, err := sdk.NewClient(sdk.Config{
     BaseURL:    "https://appserv.example.com",
-    PrivateKey: "base64-encoded-ed25519-private-key",
+    PrivateKey: "mldsa44:<base64 seed>",
   })
   if err != nil {
     log.Fatal(err)
@@ -105,7 +105,7 @@ if err != nil {
 
 ## Auth
 
-JWT tokens are auto-generated using your ED25519 private key and cached for ~55 minutes (1h TTL with 5min refresh margin). Thread-safe via `sync.Mutex`.
+JWT tokens are auto-generated using your ML-DSA-44 private key (`mldsa44:` followed by the base64 of the 32-byte seed; requires Go 1.27) and cached for ~55 minutes (1h TTL with 5min refresh margin). Thread-safe via `sync.Mutex`.
 
 ## License
 

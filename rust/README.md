@@ -2,7 +2,7 @@
 
 Async Rust SDK for [mountOS](https://mountos.io), a cross-platform, forkable,
 time-traveling distributed filesystem over object storage. Automate accounts, users, volumes, forks, quotas, and audit
-logs. Built on `reqwest`/`tokio` with ED25519 JWT authentication.
+logs. Built on `reqwest`/`tokio` with ML-DSA-44 JWT authentication.
 
 ## Install
 
@@ -10,7 +10,7 @@ logs. Built on `reqwest`/`tokio` with ED25519 JWT authentication.
 cargo add mountos-admin-sdk
 ```
 
-Requires Rust 1.85+ (edition 2024). TLS uses `rustls` with the OS trust store,
+Requires Rust 1.87+ (edition 2024). TLS uses `rustls` with the OS trust store,
 so self-hosted appserv behind a private/corporate CA works out of the box.
 
 ## Usage
@@ -20,8 +20,8 @@ use mountos_admin_sdk::{Client, Config, CreateAccountRequest};
 
 #[tokio::main]
 async fn main() -> Result<(), mountos_admin_sdk::Error> {
-    // 32-byte seed or 64-byte seed+pubkey, base64 encoded
-    let client = Client::new(Config::new("https://appserv.example.com", "<base64 ED25519 key>"))?;
+    // "mldsa44:" + base64 of the 32-byte seed
+    let client = Client::new(Config::new("https://appserv.example.com", "mldsa44:<base64 seed>"))?;
 
     // Accounts
     let created = client.accounts.create(&CreateAccountRequest::new("Acme")).await?;
@@ -52,7 +52,7 @@ use mountos_admin_sdk::{Client, Config, Error};
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    let client = Client::new(Config::new("https://appserv.example.com", "<base64 ED25519 key>"))?;
+    let client = Client::new(Config::new("https://appserv.example.com", "mldsa44:<base64 seed>"))?;
 
     match client.accounts.get(999).await {
         Ok(account) => println!("{}", account.name),
@@ -68,8 +68,8 @@ async fn main() -> Result<(), Error> {
 
 ## Auth
 
-`private_key` is a base64-encoded ED25519 key - a 32-byte seed or a 64-byte
-seed+public-key. JWT tokens are signed locally and cached for ~55 minutes (1h
+`private_key` is an ML-DSA-44 key in text form: `mldsa44:` followed by the
+standard base64 of the 32-byte seed. JWT tokens are signed locally and cached for ~55 minutes (1h
 TTL with a 5-minute refresh margin); the cache is `Mutex`-guarded and never held
 across an `.await`.
 

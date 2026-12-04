@@ -11,7 +11,7 @@ import (
 type Config struct {
 	_                struct{} // callers must name fields
 	BaseURL          string
-	PrivateKey       string         // base64-encoded ED25519 key: 32-byte seed or 64-byte seed+pubkey
+	PrivateKey       string         // mldsa44:<base64 of the 32-byte ML-DSA-44 seed>
 	DashboardUser    *DashboardUser // optional dashboard operator context
 	DashboardHMACKey string         // dashboard-user header HMAC secret (DASHBOARD_USER_HMAC_KEY); required when DashboardUser is set
 }

@@ -1,11 +1,11 @@
 ---
 name: mountos-admin-sdk
-description: Integrate the mountOS Admin (provider) API into TypeScript, Go, or Rust applications using @mountos-io/admin-sdk, github.com/mountos-io/mountos-admin-sdk/go, or the mountos-admin-sdk crate. Use when a task involves calling the mountOS provider API (managing accounts, users, regions, storages, volumes, quotas, volume API keys, audit logs, service nodes, client sessions, licenses, alerts, or vault) or when wiring up ED25519/JWT auth against appserv. Also use when porting the API to another language from api.yaml.
+description: Integrate the mountOS Admin (provider) API into TypeScript, Go, or Rust applications using @mountos-io/admin-sdk, github.com/mountos-io/mountos-admin-sdk/go, or the mountos-admin-sdk crate. Use when a task involves calling the mountOS provider API (managing accounts, users, regions, storages, volumes, quotas, volume API keys, audit logs, service nodes, client sessions, licenses, alerts, or vault) or when wiring up ML-DSA-44/JWT auth against appserv. Also use when porting the API to another language from api.yaml.
 ---
 
 # mountOS Admin SDK
 
-Provider-facing SDK for the mountOS Admin API (`/api/v1/*` on appserv), with ED25519
+Provider-facing SDK for the mountOS Admin API (`/api/v1/*` on appserv), with ML-DSA-44
 JWT authentication. Three first-party SDKs share one spec: **TypeScript** (`ts/`,
 `@mountos-io/admin-sdk`), **Go** (`go/`, `github.com/mountos-io/mountos-admin-sdk/go`),
 and **Rust** (`rust/`, `mountos-admin-sdk`).
@@ -15,7 +15,7 @@ Repo: https://github.com/mountos-io/mountos-admin-sdk
 ## When to use which entry point
 
 - **Server-side TS/Go/Rust service** holding a provider private key → use the SDK's JWT
-  client. Tokens are signed locally with ED25519, cached ~55 min (1h TTL, 5 min refresh margin).
+  client. Tokens are signed locally with ML-DSA-44 (FIPS 204), cached ~55 min (1h TTL, 5 min refresh margin).
 - **Browser / cookie-or-session app** (no private key in the client) → use the TS
   `createClient(request)` form with your own transport; auth is handled by your backend.
 - **Another language** → generate from [api.yaml](api.yaml); see [api.md](api.md).
@@ -35,7 +35,7 @@ Repo: https://github.com/mountos-io/mountos-admin-sdk
 
 ## TypeScript usage
 
-ESM-only, Node 18+/Bun/Deno. `npm install @mountos-io/admin-sdk`.
+ESM-only, Node 20.19+/Bun/Deno. `npm install @mountos-io/admin-sdk`.
 
 Server-side with JWT:
 
@@ -44,7 +44,7 @@ import { createServerClient } from "@mountos-io/admin-sdk";
 
 const client = createServerClient({
   baseUrl: "https://appserv.example.com",
-  privateKey: "base64-ed25519-key", // 32-byte seed or 64-byte seed+pubkey
+  privateKey: "mldsa44:<base64 seed>", // "mldsa44:" + base64 of the 32-byte seed
 });
 
 const { id } = await client.accounts.create({ name: "Acme" });
@@ -83,7 +83,7 @@ import sdk "github.com/mountos-io/mountos-admin-sdk/go"
 
 client, err := sdk.NewClient(sdk.Config{
   BaseURL:    "https://appserv.example.com",
-  PrivateKey: "base64-ed25519-key", // 64-byte seed+pubkey (ed25519.PrivateKey)
+  PrivateKey: "mldsa44:<base64 seed>", // "mldsa44:" + base64 of the 32-byte seed
 })
 // every call takes context.Context first:
 acct, err := client.Accounts.Create(ctx, &sdk.CreateAccountRequest{Name: "Acme"})
@@ -94,19 +94,20 @@ _, err = client.Volumes.UpdateQuota(ctx, volID, &sdk.UpdateVolumeQuotaRequest{Qu
 Errors: `errors.As(err, &sdkErr)` where `sdkErr` is `*sdk.Error` with `Message`,
 `Status`, `ErrorCode`. Token cache is `sync.Mutex`-guarded (thread-safe).
 
-> Note: TS accepts a 32-byte seed **or** 64-byte key; Go requires the full 64-byte
-> `ed25519.PrivateKey`.
+> Note: all three SDKs take the same key text: `mldsa44:` followed by the standard
+> base64 of the 32-byte ML-DSA-44 seed. The public key is 1312 bytes (1752 base64
+> characters) and a signature is 2420 bytes.
 
 ## Rust usage
 
-Async (`tokio`/`reqwest`), edition 2024 (Rust 1.85+). `cargo add mountos-admin-sdk`.
+Async (`tokio`/`reqwest`), edition 2024 (Rust 1.87+). `cargo add mountos-admin-sdk`.
 TLS uses `rustls` with the OS trust store (self-hosted appserv behind a private CA works).
 
 ```rust
 use mountos_admin_sdk::{Client, Config, CreateAccountRequest, UpdateVolumeQuotaRequest};
 
-// 32-byte seed or 64-byte seed+pubkey, base64 encoded
-let client = Client::new(Config::new("https://appserv.example.com", "base64-ed25519-key"))?;
+// "mldsa44:" + base64 of the 32-byte seed
+let client = Client::new(Config::new("https://appserv.example.com", "mldsa44:<base64 seed>"))?;
 
 let created = client.accounts.create(&CreateAccountRequest::new("Acme")).await?;
 let page = client.accounts.list(None).await?;                     // Option<&...ListOptions>
@@ -133,8 +134,8 @@ gcWorkerEvents, vault. See [api.md](api.md) for the authoritative list and shape
 
 ## Auth contract (quick reference)
 
-EdDSA (ED25519) JWT, subject `mountos:provider`, audience `mountos/appserv`,
-scope `service`, claim `kfp = hex(sha256(ed25519_pubkey)[:16])` (also the JWT `kid`).
+ML-DSA-44 (FIPS 204) JWT with header `{"alg":"ML-DSA-44","typ":"JWT","kid":"<kfp>"}`, subject `mountos:provider`, audience `mountos/appserv`,
+scope `service`, claim `kfp = hex(sha256(public key)[:16])` (also the JWT `kid`).
 The SDK signs and caches tokens for you; read [api.md](api.md) `jwt:` section or the
 auth source files above to reproduce token construction in another language.
 

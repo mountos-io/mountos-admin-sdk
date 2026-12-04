@@ -40,9 +40,10 @@
     "lint": "eslint ."
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19.0"
   },
   "dependencies": {
+    "@noble/post-quantum": "^0.7.1",
     "jose": "^6.0.11"
   },
   "devDependencies": {

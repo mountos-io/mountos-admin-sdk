@@ -128,7 +128,7 @@ func generateRustTypes(spec *Spec, outDir string) {
 	w.WriteString("pub struct Config {\n")
 	w.WriteString("    /// Base URL of the appserv provider API, e.g. `https://appserv.example.com`.\n")
 	w.WriteString("    pub base_url: String,\n")
-	w.WriteString("    /// Base64-encoded ED25519 private key (32-byte seed or 64-byte seed+public key).\n")
+	w.WriteString("    /// ML-DSA-44 private key text: `mldsa44:` followed by the standard base64 of the 32-byte seed.\n")
 	w.WriteString("    pub private_key: String,\n")
 	w.WriteString("    /// Optional dashboard operator context, signed into each request.\n")
 	w.WriteString("    pub dashboard_user: Option<DashboardUser>,\n")

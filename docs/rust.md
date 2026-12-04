@@ -13,7 +13,7 @@ Generated from [api.yaml](../api.yaml). Do not edit.
 ```rust
 use mountos_admin_sdk::{Client, Config};
 
-let client = Client::new(Config::new("https://appserv.example.com", "<base64 ED25519 key>"))?;
+let client = Client::new(Config::new("https://appserv.example.com", "mldsa44:<base64 seed>"))?;
 let account = client.accounts.get(account_id).await?;
 ```
 

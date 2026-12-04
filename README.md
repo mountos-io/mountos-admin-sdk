@@ -1,6 +1,6 @@
 # mountOS Admin SDK
 
-SDKs for [mountOS](https://mountos.io), a cross-platform, forkable, time-traveling distributed filesystem over object storage. Automate accounts, users, volumes, forks, quotas, and audit logs from TypeScript, Go, or Rust. The SDKs wrap the appserv provider API (`/api/v1/*`) with ED25519 JWT authentication.
+SDKs for [mountOS](https://mountos.io), a cross-platform, forkable, time-traveling distributed filesystem over object storage. Automate accounts, users, volumes, forks, quotas, and audit logs from TypeScript, Go, or Rust. The SDKs wrap the appserv provider API (`/api/v1/*`) with ML-DSA-44 JWT authentication.
 
 ## SDKs
 
@@ -37,7 +37,7 @@ appserv does **not** enforce which operations or fields a role may use (the role
 
 ## For AI Agents
 
-[SKILL.md](SKILL.md) is an agent skill covering TS/Go usage, ED25519/JWT auth, and the full resource set. It ships in the npm package (next to `api.md` and `api.yaml`) so coding agents can load accurate, version-matched guidance.
+[SKILL.md](SKILL.md) is an agent skill covering TS/Go usage, ML-DSA-44/JWT auth, and the full resource set. It ships in the npm package (next to `api.md` and `api.yaml`) so coding agents can load accurate, version-matched guidance.
 
 ## Versioning and compatibility
 

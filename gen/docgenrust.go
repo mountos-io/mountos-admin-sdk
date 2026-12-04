@@ -19,7 +19,7 @@ func generateDocRust(spec *Spec, outDir string) {
 	w.WriteString("## Quick Start\n\n")
 	w.WriteString("```rust\n")
 	w.WriteString("use mountos_admin_sdk::{Client, Config};\n\n")
-	w.WriteString("let client = Client::new(Config::new(\"https://appserv.example.com\", \"<base64 ED25519 key>\"))?;\n")
+	w.WriteString("let client = Client::new(Config::new(\"https://appserv.example.com\", \"mldsa44:<base64 seed>\"))?;\n")
 	w.WriteString("let account = client.accounts.get(account_id).await?;\n")
 	w.WriteString("```\n\n")
 	w.WriteString("## Building Values\n\n")

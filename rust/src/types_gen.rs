@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 pub struct Config {
     /// Base URL of the appserv provider API, e.g. `https://appserv.example.com`.
     pub base_url: String,
-    /// Base64-encoded ED25519 private key (32-byte seed or 64-byte seed+public key).
+    /// ML-DSA-44 private key text: `mldsa44:` followed by the standard base64 of the 32-byte seed.
     pub private_key: String,
     /// Optional dashboard operator context, signed into each request.
     pub dashboard_user: Option<DashboardUser>,

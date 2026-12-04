@@ -22,7 +22,7 @@ func generateDocTS(spec *Spec, outDir string) {
 	w.WriteString("import { createServerClient } from \"@mountos-io/admin-sdk\";\n\n")
 	w.WriteString("const client = createServerClient({\n")
 	w.WriteString("  baseUrl: \"https://appserv.example.com\",\n")
-	w.WriteString("  privateKey: \"<base64 ED25519 key>\",\n")
+	w.WriteString("  privateKey: \"mldsa44:<base64 seed>\",\n")
 	w.WriteString("});\n")
 	w.WriteString("```\n\n")
 	w.WriteString("Browser apps use `createClient(request)` with a custom `RequestFn`. See `README.md`.\n\n")

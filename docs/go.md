@@ -15,7 +15,7 @@ import sdk "github.com/mountos-io/mountos-admin-sdk/go"
 
 client, err := sdk.NewClient(sdk.Config{
     BaseURL:    "https://appserv.example.com",
-    PrivateKey: "<base64 ED25519 key>",
+    PrivateKey: "mldsa44:<base64 seed>",
 })
 ```
 
