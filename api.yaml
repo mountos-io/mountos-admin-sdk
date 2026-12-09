@@ -365,6 +365,9 @@ types:
     # ctime, hard link count) of their snapshot time. When false, later
     # changes to that metadata can show in older fork snapshots. Names and
     # file content stay exact in both cases.
+    # The times and the link count of a directory change in place when its
+    # entries change, so older fork snapshots can show later values of them
+    # in both cases.
     - "strictSnapshot: bool"
     - "isActive: bool"
     - "isCleanupMetaEnabled: bool"
