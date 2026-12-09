@@ -1228,6 +1228,7 @@ pub struct Volume {
     pub retention: VolumeRetentionPolicy,
     pub versioning: VolumeVersioningPolicy,
     pub compaction: String,
+    pub strict_snapshot: bool,
     pub is_active: bool,
     pub is_cleanup_meta_enabled: bool,
     pub is_cleanup_storage_enabled: bool,
@@ -2056,6 +2057,7 @@ pub struct CreateVolumeRequest {
     pub retention: Option<VolumeRetentionPolicy>,
     pub versioning: Option<VolumeVersioningPolicy>,
     pub compaction: Option<String>,
+    pub strict_snapshot: Option<bool>,
     pub quota_limit: Option<i64>,
     pub metadata_cluster_id: Option<i64>,
     pub metadata_cluster_uuid: Option<String>,
@@ -2113,6 +2115,7 @@ pub struct EditVolumeRequest {
     pub retention: Option<VolumeRetentionPolicy>,
     pub versioning: Option<VolumeVersioningPolicy>,
     pub compaction: Option<String>,
+    pub strict_snapshot: Option<bool>,
 }
 ```
 

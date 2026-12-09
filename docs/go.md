@@ -1243,6 +1243,7 @@ type Volume struct {
     Retention                VolumeRetentionPolicy    `json:"retention"`
     Versioning               VolumeVersioningPolicy   `json:"versioning"`
     Compaction               string                   `json:"compaction"`
+    StrictSnapshot           bool                     `json:"strictSnapshot"`
     IsActive                 bool                     `json:"isActive"`
     IsCleanupMetaEnabled     bool                     `json:"isCleanupMetaEnabled"`
     IsCleanupStorageEnabled  bool                     `json:"isCleanupStorageEnabled"`
@@ -2071,6 +2072,7 @@ type CreateVolumeRequest struct {
     Retention                VolumeRetentionPolicy    `json:"retention,omitempty"`
     Versioning               VolumeVersioningPolicy   `json:"versioning,omitempty"`
     Compaction               *string                  `json:"compaction,omitempty"`
+    StrictSnapshot           *bool                    `json:"strictSnapshot,omitempty"`
     QuotaLimit               *int64                   `json:"quotaLimit,omitempty"`
     MetadataClusterID        *int64                   `json:"metadataClusterId,omitempty"`
     MetadataClusterUUID      *string                  `json:"metadataClusterUuid,omitempty"`
@@ -2128,6 +2130,7 @@ type EditVolumeRequest struct {
     Retention                VolumeRetentionPolicy    `json:"retention,omitempty"`
     Versioning               VolumeVersioningPolicy   `json:"versioning,omitempty"`
     Compaction               *string                  `json:"compaction,omitempty"`
+    StrictSnapshot           *bool                    `json:"strictSnapshot,omitempty"`
 }
 ```
 

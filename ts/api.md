@@ -561,6 +561,7 @@ Request:
   "retention"?: VolumeRetentionPolicy,
   "versioning"?: VolumeVersioningPolicy,
   "compaction"?: string,
+  "strictSnapshot"?: bool,
   "quotaLimit"?: int64,
   "metadataClusterId"?: int64,
   "metadataClusterUuid"?: string
@@ -584,7 +585,8 @@ Request:
   "description"?: string,
   "retention"?: VolumeRetentionPolicy,
   "versioning"?: VolumeVersioningPolicy,
-  "compaction"?: string
+  "compaction"?: string,
+  "strictSnapshot"?: bool
 }
 ```
 Response data: `{ "id": int64 }`
@@ -769,6 +771,7 @@ Response data: `Fork`
   "retention": VolumeRetentionPolicy,
   "versioning": VolumeVersioningPolicy,
   "compaction": string,
+  "strictSnapshot": bool,
   "isActive": bool,
   "isCleanupMetaEnabled": bool,
   "isCleanupStorageEnabled": bool,

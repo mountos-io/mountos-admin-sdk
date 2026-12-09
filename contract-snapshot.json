@@ -3009,6 +3009,11 @@
           "required": false,
           "optional": true
         },
+        "strictSnapshot": {
+          "type": "bool",
+          "required": false,
+          "optional": false
+        },
         "totalVolume": {
           "type": "int64",
           "required": false,

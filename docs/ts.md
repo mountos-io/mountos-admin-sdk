@@ -1175,6 +1175,7 @@ interface Volume {
   retention: VolumeRetentionPolicy;
   versioning: VolumeVersioningPolicy;
   compaction: string;
+  strictSnapshot: boolean;
   isActive: boolean;
   isCleanupMetaEnabled: boolean;
   isCleanupStorageEnabled: boolean;
@@ -1909,6 +1910,7 @@ Request body:
   retention?: VolumeRetentionPolicy;
   versioning?: VolumeVersioningPolicy;
   compaction?: string;
+  strictSnapshot?: boolean;
   quotaLimit?: number;
   metadataClusterId?: number;
   metadataClusterUuid?: string;
@@ -1957,6 +1959,7 @@ Request body:
   retention?: VolumeRetentionPolicy;
   versioning?: VolumeVersioningPolicy;
   compaction?: string;
+  strictSnapshot?: boolean;
 }
 ```
 

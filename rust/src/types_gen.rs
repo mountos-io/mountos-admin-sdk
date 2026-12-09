@@ -611,6 +611,8 @@ pub struct Volume {
     pub retention: VolumeRetentionPolicy,
     pub versioning: VolumeVersioningPolicy,
     pub compaction: String,
+    #[serde(rename = "strictSnapshot")]
+    pub strict_snapshot: bool,
     #[serde(rename = "isActive")]
     pub is_active: bool,
     #[serde(rename = "isCleanupMetaEnabled")]
@@ -2961,6 +2963,8 @@ pub struct CreateVolumeRequest {
     pub versioning: Option<VolumeVersioningPolicy>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub compaction: Option<String>,
+    #[serde(rename = "strictSnapshot", skip_serializing_if = "Option::is_none")]
+    pub strict_snapshot: Option<bool>,
     #[serde(rename = "quotaLimit", skip_serializing_if = "Option::is_none")]
     pub quota_limit: Option<i64>,
     #[serde(rename = "metadataClusterId", skip_serializing_if = "Option::is_none")]
@@ -2983,6 +2987,7 @@ impl CreateVolumeRequest {
             retention: None,
             versioning: None,
             compaction: None,
+            strict_snapshot: None,
             quota_limit: None,
             metadata_cluster_id: None,
             metadata_cluster_uuid: None,
@@ -3025,6 +3030,12 @@ impl CreateVolumeRequest {
         self
     }
 
+    /// Sets `strict_snapshot`.
+    pub fn with_strict_snapshot(mut self, value: bool) -> Self {
+        self.strict_snapshot = Some(value);
+        self
+    }
+
     /// Sets `quota_limit`.
     pub fn with_quota_limit(mut self, value: i64) -> Self {
         self.quota_limit = Some(value);
@@ -3063,6 +3074,8 @@ pub struct EditVolumeRequest {
     pub versioning: Option<VolumeVersioningPolicy>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub compaction: Option<String>,
+    #[serde(rename = "strictSnapshot", skip_serializing_if = "Option::is_none")]
+    pub strict_snapshot: Option<bool>,
 }
 
 impl EditVolumeRequest {
@@ -3087,6 +3100,12 @@ impl EditVolumeRequest {
     /// Sets `compaction`.
     pub fn with_compaction(mut self, value: impl Into<String>) -> Self {
         self.compaction = Some(value.into());
+        self
+    }
+
+    /// Sets `strict_snapshot`.
+    pub fn with_strict_snapshot(mut self, value: bool) -> Self {
+        self.strict_snapshot = Some(value);
         self
     }
 }

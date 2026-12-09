@@ -361,6 +361,11 @@ types:
     # iceberg-compaction path); external engines already work unmodified
     # against the existing REST catalog for that case.
     - "compaction: string"
+    # True when fork snapshots keep the exact file metadata (mode, owner,
+    # ctime, hard link count) of their snapshot time. When false, later
+    # changes to that metadata can show in older fork snapshots. Names and
+    # file content stay exact in both cases.
+    - "strictSnapshot: bool"
     - "isActive: bool"
     - "isCleanupMetaEnabled: bool"
     - "isCleanupStorageEnabled: bool"
@@ -1612,6 +1617,8 @@ resources:
           # "off" | "server" | "client". Omit for the schema default ("off").
           # Setting "server" is admin-only -- see the Volume type comment.
           - "compaction: string?"
+          # Omit for the default (true). See the Volume type comment.
+          - "strictSnapshot: bool?"
           - "quotaLimit: int64"
           # Optional cluster pin. Omit to land on the region's default cluster.
           # If set, the cluster must belong to the storage's region, be
@@ -1659,6 +1666,10 @@ resources:
           # non-admin caller's "server" value is cleared server-side rather
           # than rejected, falling back to whatever is currently persisted.
           - "compaction: string?"
+          # Omit to leave untouched. Turning it off lets later metadata
+          # changes show in existing fork snapshots. Turning it on applies
+          # only to changes made after the switch.
+          - "strictSnapshot: bool?"
         response:
           - "id: int64"
 
