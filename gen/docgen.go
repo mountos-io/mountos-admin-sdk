@@ -148,6 +148,9 @@ func generateDoc(spec *Spec, outDir string) {
 					fmt.Fprintf(&w, "Response data: `%s`\n", ep.ResponseType)
 				}
 			}
+			for _, e := range ep.Errors {
+				fmt.Fprintf(&w, "Error %s\n", e)
+			}
 		}
 
 		// Primary type definition next to the resource that owns it. Deduped

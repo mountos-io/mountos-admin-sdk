@@ -2429,6 +2429,10 @@ resources:
           - "page: int=1"
           - "limit: int=20"
         responseType: ServiceAlert
+        errors:
+          - "400: A filter value is not valid. The message names the parameter (`accountId`, `regionId`, `severity` or `since`). The server does not ignore a filter value that it cannot read."
+          - "400: `severity` must be 0 (info), 1 (warning) or 2 (critical)."
+          - "400: `since` must be an RFC 3339 time that is not before 1970-01-01T00:00:00Z. A time in the future is valid."
 
       - action: count
         method: GET
@@ -2461,6 +2465,10 @@ resources:
           - "page: int=1"
           - "limit: int=20"
         responseType: RegionAlert
+        errors:
+          - "400: A filter value is not valid (`severity`, `metadataClusterId` or `since`). The server does not ignore a filter value that it cannot read."
+          - "400: `severity` must be 0 (info), 1 (warning) or 2 (critical)."
+          - "400: `since` must be an RFC 3339 time that is not before 1970-01-01T00:00:00Z. A time in the future is valid."
 
       - action: count
         method: GET
@@ -2493,6 +2501,9 @@ resources:
           - "page: int=1"
           - "limit: int=20"
         responseType: GCWorkerEvent
+        errors:
+          - "400: A filter value is not valid (`sid`, `metadataClusterId` or `since`). The server does not ignore a filter value that it cannot read."
+          - "400: `since` must be an RFC 3339 time that is not before 1970-01-01T00:00:00Z. A time in the future is valid."
 
       - action: histogram
         method: GET
@@ -2505,6 +2516,9 @@ resources:
           - "since: string"
           - "bucketSeconds: int64=900"
         responseType: GCWorkerEventHistogramResponse
+        errors:
+          - "400: A filter value is not valid (`sid`, `metadataClusterId`, `bucketSeconds` or `since`). The server does not ignore a filter value that it cannot read."
+          - "400: `since` must be an RFC 3339 time that is not before 1970-01-01T00:00:00Z. A time in the future is valid."
 
       - action: goals
         method: GET

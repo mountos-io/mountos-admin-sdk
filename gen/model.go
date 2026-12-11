@@ -34,14 +34,17 @@ type Resource struct {
 }
 
 type Endpoint struct {
-	Action        string   `yaml:"action"`
-	Method        string   `yaml:"method"`
-	Path          string   `yaml:"path"`
-	Pagination    string   `yaml:"pagination,omitempty"`
-	ResponseType  string   `yaml:"responseType,omitempty"`
-	Query         []string `yaml:"query,omitempty"`
-	Request       []string `yaml:"request,omitempty"`
-	Response      []string `yaml:"response,omitempty"`
+	Action       string   `yaml:"action"`
+	Method       string   `yaml:"method"`
+	Path         string   `yaml:"path"`
+	Pagination   string   `yaml:"pagination,omitempty"`
+	ResponseType string   `yaml:"responseType,omitempty"`
+	Query        []string `yaml:"query,omitempty"`
+	Request      []string `yaml:"request,omitempty"`
+	Response     []string `yaml:"response,omitempty"`
+	// Errors lists the error answers that a caller must expect. Each entry
+	// starts with the HTTP status. The entries go to api.md only.
+	Errors        []string `yaml:"errors,omitempty"`
 	Stub          bool     `yaml:"stub,omitempty"`
 	ResponseArray bool     `yaml:"responseArray,omitempty"`
 }

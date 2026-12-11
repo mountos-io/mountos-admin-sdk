@@ -1354,6 +1354,9 @@ Response data: `LicenseList`
 ### GET /api/v1/alerts/list
 Query: `active=bool(default true)`, `accountId=int64`, `regionId=int64`, `severity=int`, `category=string`, `since=string`, `page=int(default 1)`, `limit=int(default 20)`
 Response data: `{ "items": ServiceAlert[], "pagination": PaginationMeta }`
+Error 400: A filter value is not valid. The message names the parameter (`accountId`, `regionId`, `severity` or `since`). The server does not ignore a filter value that it cannot read.
+Error 400: `severity` must be 0 (info), 1 (warning) or 2 (critical).
+Error 400: `since` must be an RFC 3339 time that is not before 1970-01-01T00:00:00Z. A time in the future is valid.
 
 ### GET /api/v1/alerts/count
 Response data: `AlertCountResponse`
@@ -1389,6 +1392,9 @@ Response data: `{ "alertId": string }`
 Param: `regionId`
 Query: `active=bool(default true)`, `severity=int`, `category=string`, `nodeId=string`, `metadataClusterId=int64`, `since=string`, `page=int(default 1)`, `limit=int(default 20)`
 Response data: `{ "items": RegionAlert[], "pagination": PaginationMeta }`
+Error 400: A filter value is not valid (`severity`, `metadataClusterId` or `since`). The server does not ignore a filter value that it cannot read.
+Error 400: `severity` must be 0 (info), 1 (warning) or 2 (critical).
+Error 400: `since` must be an RFC 3339 time that is not before 1970-01-01T00:00:00Z. A time in the future is valid.
 
 ### GET /api/v1/regions/:regionId/alerts/count
 Param: `regionId`
@@ -1426,11 +1432,15 @@ Response data: `{ "alertId": string }`
 Param: `regionId`
 Query: `nodeId=string`, `goal=string`, `sid=int64`, `metadataClusterId=int64`, `since=string`, `page=int(default 1)`, `limit=int(default 20)`
 Response data: `{ "items": GCWorkerEvent[], "pagination": PaginationMeta }`
+Error 400: A filter value is not valid (`sid`, `metadataClusterId` or `since`). The server does not ignore a filter value that it cannot read.
+Error 400: `since` must be an RFC 3339 time that is not before 1970-01-01T00:00:00Z. A time in the future is valid.
 
 ### GET /api/v1/regions/:regionId/gc-worker-events/histogram
 Param: `regionId`
 Query: `nodeId=string`, `goal=string`, `sid=int64`, `metadataClusterId=int64`, `since=string`, `bucketSeconds=int64(default 900)`
 Response data: `GCWorkerEventHistogramResponse`
+Error 400: A filter value is not valid (`sid`, `metadataClusterId`, `bucketSeconds` or `since`). The server does not ignore a filter value that it cannot read.
+Error 400: `since` must be an RFC 3339 time that is not before 1970-01-01T00:00:00Z. A time in the future is valid.
 
 ### GET /api/v1/regions/:regionId/gc-worker-events/goals
 Param: `regionId`
