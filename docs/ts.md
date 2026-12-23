@@ -1394,6 +1394,7 @@ Query params:
 {
   accountId: number;
   search?: string;
+  username?: string;
   isActive?: boolean;
   page?: number;  // default: 1
   limit?: number;  // default: 10

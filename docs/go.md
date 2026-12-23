@@ -1462,6 +1462,7 @@ Query params:
 type UserListOptions struct {
     AccountID            int64        `url:"accountId"`
     Search               string       `url:"search"`
+    Username             string       `url:"username"`
     IsActive             *bool        `url:"isActive"`
     Page                 int          `url:"page"` // default: 1
     Limit                int          `url:"limit"` // default: 10

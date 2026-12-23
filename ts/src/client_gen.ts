@@ -175,7 +175,7 @@ export class UsersResource {
   }
 
   list(opts: UserListOptions, signal?: AbortSignal): Promise<PaginatedResponse<User>> {
-    return this.client.request('GET', `/api/v1/users/list${queryString({ accountId: opts.accountId, search: opts.search, isActive: opts.isActive, page: opts.page, limit: opts.limit })}`, undefined, signal)
+    return this.client.request('GET', `/api/v1/users/list${queryString({ accountId: opts.accountId, search: opts.search, username: opts.username, isActive: opts.isActive, page: opts.page, limit: opts.limit })}`, undefined, signal)
   }
 
   get(userId: number, signal?: AbortSignal): Promise<User> {

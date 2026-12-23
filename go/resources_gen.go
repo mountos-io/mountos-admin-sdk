@@ -103,6 +103,9 @@ func (s *UsersService) List(ctx context.Context, opts UserListOptions) (*Paginat
 		if opts.Search != "" {
 			q.Set("search", opts.Search)
 		}
+		if opts.Username != "" {
+			q.Set("username", opts.Username)
+		}
 		if opts.IsActive != nil {
 			q.Set("isActive", strconv.FormatBool(*opts.IsActive))
 		}

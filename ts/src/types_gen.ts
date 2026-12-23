@@ -934,6 +934,7 @@ export interface EditUserRequest {
 export interface UserListOptions extends ListOptions {
   accountId: number
   search?: string
+  username?: string
   isActive?: boolean
 }
 

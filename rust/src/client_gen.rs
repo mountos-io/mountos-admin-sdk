@@ -141,6 +141,9 @@ impl UsersService {
         if let Some(v) = &opts.search {
             query.push(("search", v.to_string()));
         }
+        if let Some(v) = &opts.username {
+            query.push(("username", v.to_string()));
+        }
         if let Some(v) = &opts.is_active {
             query.push(("isActive", v.to_string()));
         }

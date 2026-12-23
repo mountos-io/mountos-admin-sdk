@@ -1447,6 +1447,7 @@ Query params:
 pub struct UserListOptions {
     pub account_id: i64,
     pub search: Option<String>,
+    pub username: Option<String>,
     pub is_active: Option<bool>,
     pub page: Option<i64>,
     pub limit: Option<i64>,

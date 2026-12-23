@@ -148,7 +148,7 @@ Request:
 Response data: `{ "id": int64 }`
 
 ### GET /api/v1/users/list
-Query: `accountId=int64(required)`, `search=string`, `isActive=bool`, `page=int(default 1)`, `limit=int(default 10)`
+Query: `accountId=int64(required)`, `search=string`, `username=string`, `isActive=bool`, `page=int(default 1)`, `limit=int(default 10)`
 Response data: `{ "items": User[], "pagination": PaginationMeta }`
 
 ### GET /api/v1/users/:userId

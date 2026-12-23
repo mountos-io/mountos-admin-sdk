@@ -2123,6 +2123,7 @@ impl EditUserRequest {
 pub struct UserListOptions {
     pub account_id: i64,
     pub search: Option<String>,
+    pub username: Option<String>,
     pub is_active: Option<bool>,
     pub page: Option<i64>,
     pub limit: Option<i64>,
@@ -2134,6 +2135,7 @@ impl UserListOptions {
         Self {
             account_id,
             search: None,
+            username: None,
             is_active: None,
             page: None,
             limit: None,
@@ -2143,6 +2145,12 @@ impl UserListOptions {
     /// Sets `search`.
     pub fn with_search(mut self, value: impl Into<String>) -> Self {
         self.search = Some(value.into());
+        self
+    }
+
+    /// Sets `username`.
+    pub fn with_username(mut self, value: impl Into<String>) -> Self {
+        self.username = Some(value.into());
         self
     }
 

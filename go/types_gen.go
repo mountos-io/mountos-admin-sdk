@@ -1214,6 +1214,7 @@ type UserListOptions struct {
 	_         struct{} // callers must name fields
 	AccountID int64
 	Search    string
+	Username  string
 	IsActive  *bool
 	Page      int
 	Limit     int

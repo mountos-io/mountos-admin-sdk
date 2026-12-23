@@ -1127,6 +1127,8 @@ resources:
         response:
           - "id: int64"
 
+      # search finds a part of the username, the name or the email. username
+      # finds the one user with exactly this username.
       - action: list
         method: GET
         path: /list
@@ -1134,6 +1136,7 @@ resources:
         query:
           - "accountId: int64!"
           - "search: string"
+          - "username: string"
           - "isActive: bool"
           - "page: int=1"
           - "limit: int=10"
