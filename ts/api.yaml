@@ -85,7 +85,8 @@ types:
 
   # Per-volume retention/lifecycle policy. Every field has a server-side
   # default applied when absent, so an older client that omits one is
-  # unaffected and new fields can be added without a migration.
+  # unaffected and new fields can be added without a migration. A dataDays or
+  # forkGraceDays of 0 is refused with 400, but an edit can send back a stored 0.
   VolumeRetentionPolicy:
     - "dataDays: int32?"
     - "graceDays: int32?"
@@ -1826,10 +1827,7 @@ resources:
           - "name: string!"
           - "parentName: string"
           - "asOf: int64?"
-          # volumeType: "general" (default) | "iceberg" | "lance" | "vm_disk"
-          # General forks operate on the file/object volume; iceberg forks
-          # branch the lake catalog (separate fork namespace, COW overlay
-          # via lake_fork_view).
+          # volumeType has no effect. The server uses the stored type of the volume.
           - "volumeType: string?"
         responseType: Fork
 
@@ -1845,7 +1843,7 @@ resources:
       - action: listForks
         method: GET
         path: /:volumeId/forks
-        # ?volumeType=iceberg → list lake forks; default = general.
+        # volumeType has no effect. The answer has all forks of the volume.
         query:
           - "volumeType: string?"
           - "includeInactive: bool=false"
@@ -1857,6 +1855,7 @@ resources:
         path: /:volumeId/forks/:forkName/delete
         request:
           - "force: bool"
+          # volumeType has no effect.
           - "volumeType: string?"
         response:
           - "inactivatedFids: int32[]"
@@ -1865,6 +1864,7 @@ resources:
         method: POST
         path: /:volumeId/forks/:forkName/restore
         request:
+          # volumeType has no effect.
           - "volumeType: string?"
         responseType: Fork
 
