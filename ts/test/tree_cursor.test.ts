@@ -1,4 +1,4 @@
-// Contract test for the fork tree listing cursor: it is an opaque string.
+// Contract test for the fork tree listing and search cursor: it is an opaque string.
 // The client must send it back unchanged and read nextCursor as a string,
 // with JSON null (final page) read as null. Uses the real fetch transport so
 // the literal query string on the wire is what gets asserted.
@@ -8,7 +8,7 @@ import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { createServerClient } from '../dist/index.js'
 
-test('tree list cursor is an opaque string round trip', async () => {
+test('tree list and search cursor is an opaque string round trip', async () => {
   const opaque = 'n1.dGVzdC1fbmFtZQ'
 
   const urls: string[] = []
@@ -38,6 +38,14 @@ test('tree list cursor is an opaque string round trip', async () => {
     const last = await client.volumeForkTrees.list(7, 'main', { path: '/', cursor: first.nextCursor })
     assert.match(urls[1], new RegExp(`cursor=${opaque.replace('.', '\\.')}`))
     assert.equal(last.nextCursor, null)
+
+    const found = await client.volumeForkSearches.find(7, 'main', { q: 'name' })
+    assert.equal(found.nextCursor, opaque)
+    assert.doesNotMatch(urls[2], /cursor=/)
+
+    const end = await client.volumeForkSearches.find(7, 'main', { q: 'name', cursor: found.nextCursor })
+    assert.match(urls[3], new RegExp(`cursor=${opaque.replace('.', '\\.')}`))
+    assert.equal(end.nextCursor, null)
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()))
   }

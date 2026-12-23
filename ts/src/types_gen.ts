@@ -1185,7 +1185,7 @@ export interface VolumeForkSearchListOptions {
   path?: string
   asOf?: number
   exact?: boolean
-  cursor?: number
+  cursor?: string
   limit?: number
   kind?: string
 }

@@ -1,4 +1,4 @@
-// Contract test for the fork tree listing cursor: it is an opaque string.
+// Contract test for the fork tree listing and search cursor: it is an opaque string.
 // The client must send the cursor back byte for byte and decode nextCursor as
 // a string, with JSON null (final page) decoding to nil.
 package sdk_test
@@ -56,5 +56,16 @@ func TestForkTreeListStringCursor(t *testing.T) {
 	}
 	if last.NextCursor != nil {
 		t.Errorf("final page nextCursor = %q, want nil", *last.NextCursor)
+	}
+
+	found, err := c.VolumeForkSearches.Find(context.Background(), 7, "main", &sdk.VolumeForkSearchListOptions{Q: "name"})
+	if err != nil || found.NextCursor == nil || *found.NextCursor != opaque {
+		t.Fatalf("Find page 1 = %+v, %v, want the cursor %q", found, err, opaque)
+	}
+	if found, err = c.VolumeForkSearches.Find(context.Background(), 7, "main", &sdk.VolumeForkSearchListOptions{Q: "name", Cursor: *found.NextCursor}); err != nil || found.NextCursor != nil {
+		t.Fatalf("Find page 2 = %+v, %v, want the final page", found, err)
+	}
+	if queries[2].Has("cursor") || queries[3].Get("cursor") != opaque {
+		t.Errorf("Find sent the cursors %q and %q, want none and %q", queries[2].Get("cursor"), queries[3].Get("cursor"), opaque)
 	}
 }

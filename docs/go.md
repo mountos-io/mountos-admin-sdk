@@ -2474,7 +2474,7 @@ Accessor: `client.VolumeForkSearches`
 #### `Find` - GET /api/v1/volumes/:volumeId/forks/:forkName/search
 
 ```go
-func (s *VolumeForkSearchesService) Find(ctx context.Context, volumeID int64, forkName string, opts *VolumeForkSearchListOptions) (*CursorPaginatedResponse[ForkTreeMatch], error)
+func (s *VolumeForkSearchesService) Find(ctx context.Context, volumeID int64, forkName string, opts *VolumeForkSearchListOptions) (*StringCursorPaginatedResponse[ForkTreeMatch], error)
 ```
 
 Query params:
@@ -2485,7 +2485,7 @@ type VolumeForkSearchListOptions struct {
     Path                 string       `url:"path"`
     AsOf                 *int64       `url:"asOf"`
     Exact                *bool        `url:"exact"`
-    Cursor               int64        `url:"cursor"`
+    Cursor               string       `url:"cursor"`
     Limit                int          `url:"limit"` // default: 20
     Kind                 string       `url:"kind"`
 }

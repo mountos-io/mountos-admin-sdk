@@ -847,8 +847,8 @@ Response data: `{ "items": ForkEntryVersion[], "nextCursor": int64|null }`
 ### GET /api/v1/volumes/:volumeId/forks/:forkName/search
 Param: `volumeId`
 Param: `forkName`
-Query: `q=string`, `path=string`, `asOf=int64`, `exact=bool`, `cursor=int64`, `limit=int(default 20)`, `kind=string`
-Response data: `{ "items": ForkTreeMatch[], "nextCursor": int64|null }`
+Query: `q=string`, `path=string`, `asOf=int64`, `exact=bool`, `cursor=string`, `limit=int(default 20)`, `kind=string`
+Response data: `{ "items": ForkTreeMatch[], "nextCursor": string|null }`
 
 ### ForkTreeMatch Type
 ```

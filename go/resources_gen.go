@@ -821,7 +821,7 @@ func (s *VolumeForkEntriesService) Versions(ctx context.Context, volumeID int64,
 
 type VolumeForkSearchesService struct{ c *Client }
 
-func (s *VolumeForkSearchesService) Find(ctx context.Context, volumeID int64, forkName string, opts *VolumeForkSearchListOptions) (*CursorPaginatedResponse[ForkTreeMatch], error) {
+func (s *VolumeForkSearchesService) Find(ctx context.Context, volumeID int64, forkName string, opts *VolumeForkSearchListOptions) (*StringCursorPaginatedResponse[ForkTreeMatch], error) {
 	q := url.Values{}
 	if opts != nil {
 		if opts.Q != "" {
@@ -836,8 +836,8 @@ func (s *VolumeForkSearchesService) Find(ctx context.Context, volumeID int64, fo
 		if opts.Exact != nil {
 			q.Set("exact", strconv.FormatBool(*opts.Exact))
 		}
-		if opts.Cursor > 0 {
-			q.Set("cursor", strconv.FormatInt(opts.Cursor, 10))
+		if opts.Cursor != "" {
+			q.Set("cursor", opts.Cursor)
 		}
 		if opts.Limit > 0 {
 			q.Set("limit", strconv.Itoa(opts.Limit))
@@ -854,7 +854,7 @@ func (s *VolumeForkSearchesService) Find(ctx context.Context, volumeID int64, fo
 	if err != nil {
 		return nil, err
 	}
-	return decodeJSON[CursorPaginatedResponse[ForkTreeMatch]](data)
+	return decodeJSON[StringCursorPaginatedResponse[ForkTreeMatch]](data)
 }
 
 type VmDisksService struct{ c *Client }

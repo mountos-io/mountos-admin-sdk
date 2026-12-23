@@ -2459,7 +2459,7 @@ Accessor: `client.volume_fork_searches`
 #### `find` - GET /api/v1/volumes/:volumeId/forks/:forkName/search
 
 ```rust
-pub async fn find(&self, volume_id: i64, fork_name: &str, opts: Option<&VolumeForkSearchListOptions>) -> Result<CursorPaginatedResponse<ForkTreeMatch>, Error>
+pub async fn find(&self, volume_id: i64, fork_name: &str, opts: Option<&VolumeForkSearchListOptions>) -> Result<StringCursorPaginatedResponse<ForkTreeMatch>, Error>
 ```
 
 Query params:
@@ -2470,7 +2470,7 @@ pub struct VolumeForkSearchListOptions {
     pub path: Option<String>,
     pub as_of: Option<i64>,
     pub exact: Option<bool>,
-    pub cursor: Option<i64>,
+    pub cursor: Option<String>,
     pub limit: Option<i64>,
     pub kind: Option<String>,
 }

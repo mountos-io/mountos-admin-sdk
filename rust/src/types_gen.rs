@@ -3595,7 +3595,7 @@ pub struct VolumeForkSearchListOptions {
     pub path: Option<String>,
     pub as_of: Option<i64>,
     pub exact: Option<bool>,
-    pub cursor: Option<i64>,
+    pub cursor: Option<String>,
     pub limit: Option<i64>,
     pub kind: Option<String>,
 }
@@ -3626,8 +3626,8 @@ impl VolumeForkSearchListOptions {
     }
 
     /// Sets `cursor`.
-    pub fn with_cursor(mut self, value: i64) -> Self {
-        self.cursor = Some(value);
+    pub fn with_cursor(mut self, value: impl Into<String>) -> Self {
+        self.cursor = Some(value.into());
         self
     }
 

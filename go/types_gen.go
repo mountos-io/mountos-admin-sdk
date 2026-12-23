@@ -1633,7 +1633,7 @@ type VolumeForkSearchListOptions struct {
 	Path   string
 	AsOf   *int64
 	Exact  *bool
-	Cursor int64
+	Cursor string
 	Limit  int
 	Kind   string
 }

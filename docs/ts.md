@@ -2272,7 +2272,7 @@ Accessor: `client.volumeForkSearches`
 #### `find` - GET /api/v1/volumes/:volumeId/forks/:forkName/search
 
 ```typescript
-client.volumeForkSearches.find(volumeId: number, forkName: string, opts?: VolumeForkSearchListOptions, signal?: AbortSignal): Promise<CursorPaginatedResponse<ForkTreeMatch>>;
+client.volumeForkSearches.find(volumeId: number, forkName: string, opts?: VolumeForkSearchListOptions, signal?: AbortSignal): Promise<StringCursorPaginatedResponse<ForkTreeMatch>>;
 ```
 
 Query params:
@@ -2283,7 +2283,7 @@ Query params:
   path?: string;
   asOf?: number;
   exact?: boolean;
-  cursor?: number;
+  cursor?: string;
   limit?: number;  // default: 20
   kind?: string;
 }

@@ -481,7 +481,7 @@ export class VolumeForkEntriesResource {
 export class VolumeForkSearchesResource {
   constructor(private client: Client) {}
 
-  find(volumeId: number, forkName: string, opts?: VolumeForkSearchListOptions, signal?: AbortSignal): Promise<CursorPaginatedResponse<ForkTreeMatch>> {
+  find(volumeId: number, forkName: string, opts?: VolumeForkSearchListOptions, signal?: AbortSignal): Promise<StringCursorPaginatedResponse<ForkTreeMatch>> {
     return this.client.request('GET', `/api/v1/volumes/${volumeId}/forks/${encodeURIComponent(forkName)}/search${queryString({
       q: opts?.q,
       path: opts?.path,

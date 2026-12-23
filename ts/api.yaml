@@ -1926,7 +1926,10 @@ resources:
     pathParamTypes:
       forkName: string
     endpoints:
-      # exact=true → name equality; default prefix match. path scopes to subtree.
+      # exact=true → name equality; default prefix match. path limits the search
+      # to the direct children of that folder. asOf=0 means live. The cursor is an
+      # opaque string, as in the tree list. A page can hold fewer items than the
+      # limit, or none, and have a nextCursor: read on until nextCursor is null.
       - action: find
         method: GET
         path: /
@@ -1936,7 +1939,7 @@ resources:
           - "path: string"
           - "asOf: int64"
           - "exact: bool"
-          - "cursor: int64"
+          - "cursor: string"
           - "limit: int=20"
           - "kind: string"
         responseType: ForkTreeMatch
