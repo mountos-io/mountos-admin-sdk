@@ -1710,9 +1710,9 @@ resources:
         response:
           - "id: int64"
 
-      # Reactivate a deactivated volume during the grace window, while none
-      # of gc_meta_completed / gc_storage_completed / gc_vault_completed are
-      # set. Server returns 409 when cleanup has already begun.
+      # Reactivate a deactivated volume as long as no cleanup of it started. A
+      # volume that keeps all its data can be activated at any time. Server
+      # returns 409 when cleanup has already begun.
       - action: activate
         method: POST
         path: /:volumeId/activate
